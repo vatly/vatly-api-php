@@ -149,7 +149,7 @@ $checkout = $vatly->checkouts->create([
 
 Send `discounts` with one entry: a `percentage` (above 0 and below 100, at most three decimals) or a fixed `amount` in `EUR`, not both. An optional `description` (up to 255 characters) labels it on the checkout and the invoice. It reduces the first payment of each product only; renewals are charged the full price.
 
-A fixed `amount` follows the products' tax basis: it excludes VAT on tax-exclusive products and includes VAT on tax-inclusive ones. A checkout with tax-inclusive prices and a subscription on trial cannot take a discount yet and returns `422`. Validation errors are keyed by position, such as `discounts.0.percentage`.
+A fixed `amount` follows the products' tax basis: it excludes VAT on tax-exclusive products and includes VAT on tax-inclusive ones. On a subscription on trial it comes off the first payment after the trial, on tax-inclusive prices too. Validation errors are keyed by position, such as `discounts.0.percentage`.
 
 ```php
 $checkout = $vatly->checkouts->create([
