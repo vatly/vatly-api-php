@@ -69,7 +69,7 @@ A subscription ID alone does not mean the subscription is active. Check the subs
 | `description` | `string \| null` | The label sent with the discount, if any. |
 | `discountType` | `string \| null` | `percentage` or `fixed_amount` (`DiscountType::PERCENTAGE`, `DiscountType::FIXED_AMOUNT`). More values may be added; treat an unknown one as a discount of an unknown kind. |
 | `percentage` | `string \| null` | The percentage taken off, as a decimal string, such as `"20.00"`. `null` for a fixed amount. |
-| `amount` | `Money` | The amount taken off, always excluding VAT: €10.00 off a €121.00 price at 21% reads `8.26`. |
+| `amount` | `Money` | The amount taken off, always excluding taxes: €10.00 off a €121.00 price at a 21% tax rate reads `8.26`. |
 
 The `order.paid` and `order.payment_failed` webhook events carry the same `discounts` on the event and on each `OrderLineData`.
 
