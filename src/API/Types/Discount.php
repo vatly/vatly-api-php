@@ -28,13 +28,13 @@ class Discount
          *
          * @example discount_KKYYk6SohKNdSqKyHAzZJ2
          */
-        public ?string $id,
+        public readonly ?string $id,
         /**
          * The label sent with the discount, if any.
          *
          * @example Black Friday
          */
-        public ?string $description,
+        public readonly ?string $description,
         /**
          * `percentage` or `fixed_amount` (see {@see DiscountType}). More values
          * may be added; treat an unknown value as a discount of an unknown
@@ -42,18 +42,18 @@ class Discount
          *
          * @example percentage
          */
-        public ?string $discountType,
+        public readonly ?string $discountType,
         /**
          * The percentage taken off, as a decimal string, for a `percentage`
          * discount. `null` for a `fixed_amount` discount.
          *
          * @example 20.00
          */
-        public ?string $percentage,
+        public readonly ?string $percentage,
         /**
          * The amount taken off, excluding VAT.
          */
-        public Money $amount,
+        public readonly Money $amount,
     ) {
         //
     }

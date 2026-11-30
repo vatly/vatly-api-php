@@ -19,7 +19,7 @@ Below you'll find all properties for the Vatly One-Off Product resource.
 | `testmode` | `bool` | Whether this is a test product. |
 | `status` | `string` | The status: `active` (purchasable), `pending` (awaiting approval), or `rejected`. |
 | `archivedAt` | `string \| null` | When the product was archived (ISO 8601), or `null` while it is on sale. Use `$product->isArchived()` for a boolean. |
-| `pendingUpdates` | `object \| null` | The changes that will take effect once a submitted update is approved, or `null` when there is none. Only the fields that differ from the live product are present. |
+| `pendingUpdates` | `PendingOneOffProductUpdate \| null` | The changes that will take effect once a submitted update is approved, or `null` when there is none. Only the fields that differ from the live product are present. |
 | `updateStatus` | `string \| null` | Lifecycle of a pending update: `pending`, `reviewing`, or `null`. See `Vatly\API\Types\UpdateStatus`. |
 | `createdAt` | `string` | Creation timestamp (ISO 8601). |
 

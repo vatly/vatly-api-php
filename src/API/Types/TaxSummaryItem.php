@@ -4,8 +4,8 @@ namespace Vatly\API\Types;
 
 class TaxSummaryItem
 {
-    public TaxSummaryRate $taxRate;
-    public Money $amount;
+    public readonly TaxSummaryRate $taxRate;
+    public readonly Money $amount;
 
     public function __construct(TaxSummaryRate $taxRate, Money $amount)
     {

@@ -35,17 +35,17 @@ class OrderChargebackReceived
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $orderId,
-        public string $chargebackId,
-        public string $originalOrderId,
-        public bool $testmode,
-        public ?string $reason = null,
-        public string $customerId = '',
-        public string $status = '',
-        public ?Money $total = null,
-        public ?Money $subtotal = null,
-        public ?TaxSummaryCollection $taxSummary = null,
-        public string $currency = '',
+        public readonly string $orderId,
+        public readonly string $chargebackId,
+        public readonly string $originalOrderId,
+        public readonly bool $testmode,
+        public readonly ?string $reason = null,
+        public readonly string $customerId = '',
+        public readonly string $status = '',
+        public readonly ?Money $total = null,
+        public readonly ?Money $subtotal = null,
+        public readonly ?TaxSummaryCollection $taxSummary = null,
+        public readonly string $currency = '',
     ) {
         //
     }

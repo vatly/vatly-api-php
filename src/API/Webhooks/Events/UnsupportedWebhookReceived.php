@@ -16,14 +16,14 @@ class UnsupportedWebhookReceived
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $id,
-        public string $resource,
-        public string $eventName,
-        public string $entityType,
-        public string $entityId,
-        public bool $testmode,
-        public string $createdAt,
-        public array $object,
+        public readonly string $id,
+        public readonly string $resource,
+        public readonly string $eventName,
+        public readonly string $entityType,
+        public readonly string $entityId,
+        public readonly bool $testmode,
+        public readonly string $createdAt,
+        public readonly array $object,
     ) {
         //
     }

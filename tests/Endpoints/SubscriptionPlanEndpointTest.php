@@ -108,7 +108,7 @@ class SubscriptionPlanEndpointTest extends BaseEndpointTest
             'testmode' => false,
             'status' => 'active',
             'archivedAt' => null,
-            'pendingUpdates' => ['interval' => 'week', 'intervalCount' => 1],
+            'pendingUpdates' => ['interval' => 'week', 'intervalCount' => 1, 'taxBehavior' => 'inclusive'],
             'updateStatus' => 'pending',
             'createdAt' => '2024-01-15T10:30:00Z',
             'links' => ['self' => ['href' => self::API_ENDPOINT_URL.'/subscription-plans/'.$planId, 'type' => 'application/json']],
@@ -130,7 +130,12 @@ class SubscriptionPlanEndpointTest extends BaseEndpointTest
 
         $this->assertInstanceOf(SubscriptionPlan::class, $plan);
         $this->assertEquals('pending', $plan->updateStatus);
+        $this->assertInstanceOf(\Vatly\API\Types\PendingSubscriptionPlanUpdate::class, $plan->pendingUpdates);
         $this->assertEquals('week', $plan->pendingUpdates->interval);
+        $this->assertSame(1, $plan->pendingUpdates->intervalCount);
+        $this->assertNull($plan->pendingUpdates->basePrice);
+        $this->assertNull($plan->pendingUpdates->name);
+        $this->assertSame('inclusive', $plan->pendingUpdates->taxBehavior);
     }
 
     /** @test */

@@ -31,10 +31,13 @@ class Customer extends BaseResource
     public bool $testmode;
 
     /**
-     * @var array|object|null
-     * @example ["customer_id" => "123456"]
+     * Your custom metadata: string values keyed by string, or `null` when none
+     * was set.
+     *
+     * @var array<string, string>|null
+     * @example ["order_id" => "123456"]
      */
-    public $metadata;
+    public ?array $metadata = null;
 
     public CustomerLinks $links;
 

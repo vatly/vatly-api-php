@@ -27,17 +27,17 @@ class OrderCanceled
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $orderId,
-        public string $status,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $orderId,
+        public readonly string $status,
+        public readonly bool $testmode,
         /**
          * Why the order was canceled, read straight from the delivery, or `null`
          * if absent.
          *
          * @see \Vatly\API\Types\CancellationReason
          */
-        public ?string $cancellationReason = null,
+        public readonly ?string $cancellationReason = null,
     ) {
         //
     }

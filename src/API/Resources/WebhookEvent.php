@@ -52,11 +52,13 @@ class WebhookEvent extends BaseResource
     public string $entityId;
 
     /**
-     * The full resource payload at the time of the event.
+     * The full resource payload at the time of the event, as decoded JSON
+     * (the same shape as `WebhookReceived::$object`). Build a typed event from
+     * it with `WebhookEventFactory`.
      *
-     * @var array|object|null
+     * @var array<string, mixed>|null
      */
-    public $object = null;
+    public ?array $object = null;
 
     /**
      * @example 2023-08-11T10:48:51+02:00

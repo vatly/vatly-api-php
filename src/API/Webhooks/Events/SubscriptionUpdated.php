@@ -28,19 +28,19 @@ class SubscriptionUpdated
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $subscriptionId,
-        public string $planId,
-        public string $name,
-        public string $description,
+        public readonly string $customerId,
+        public readonly string $subscriptionId,
+        public readonly string $planId,
+        public readonly string $name,
+        public readonly string $description,
         /**
          * Recurring price per billing cycle before taxes, after the change.
          */
-        public Money $basePrice,
-        public int $quantity,
-        public string $interval,
-        public int $intervalCount,
-        public bool $testmode,
+        public readonly Money $basePrice,
+        public readonly int $quantity,
+        public readonly string $interval,
+        public readonly int $intervalCount,
+        public readonly bool $testmode,
     ) {
         //
     }

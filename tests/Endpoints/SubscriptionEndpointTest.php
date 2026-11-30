@@ -627,4 +627,19 @@ class SubscriptionEndpointTest extends BaseEndpointTest
             ],
         ];
     }
+
+    /** @test */
+    public function a_subscription_that_has_not_started_hydrates_with_null_started_at(): void
+    {
+        $this->httpClient->setSendReturnObjectFromArray([
+            'id' => 'subscription_dummy_id',
+            'resource' => 'subscription',
+            'startedAt' => null,
+            'metadata' => ['plan_cohort' => 'early'],
+        ]);
+
+        $subscription = $this->client->subscriptions->get('subscription_dummy_id');
+
+        $this->assertNull($subscription->startedAt);
+    }
 }

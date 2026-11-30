@@ -1048,7 +1048,10 @@ class WebhookEventFactoryTest extends BaseTestCase
         $this->assertSame('exclusive', $event->oneOffProduct->taxBehavior);
         $this->assertSame('299.00', $event->oneOffProduct->basePrice->value);
         $this->assertSame('pending', $event->oneOffProduct->updateStatus);
+        $this->assertInstanceOf(\Vatly\API\Types\PendingOneOffProductUpdate::class, $event->oneOffProduct->pendingUpdates);
+        $this->assertInstanceOf(\Vatly\API\Types\Money::class, $event->oneOffProduct->pendingUpdates->basePrice);
         $this->assertSame('349.00', $event->oneOffProduct->pendingUpdates->basePrice->value);
+        $this->assertNull($event->oneOffProduct->pendingUpdates->name);
         // Spy records nothing: hydration is in-memory, no follow-up API GET.
         $this->assertSame(0, $this->httpClient->countRecordedSends());
     }

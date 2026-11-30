@@ -21,7 +21,7 @@ Below you'll find all properties for the Vatly Subscription Plan resource.
 | `testmode` | `bool` | Whether this is a test plan. |
 | `status` | `string` | The status: `active` (subscribable), `pending` (awaiting approval), or `rejected`. |
 | `archivedAt` | `string \| null` | When the plan was archived (ISO 8601), or `null` while it is open to new business. Use `$plan->isArchived()` for a boolean. |
-| `pendingUpdates` | `object \| null` | The changes that will take effect once a submitted update is approved, or `null` when there is none. Only the fields that differ from the live plan are present. |
+| `pendingUpdates` | `PendingSubscriptionPlanUpdate \| null` | The changes that will take effect once a submitted update is approved, or `null` when there is none. Only the fields that differ from the live plan are present. |
 | `updateStatus` | `string \| null` | Lifecycle of a pending update: `pending`, `reviewing`, or `null`. See `Vatly\API\Types\UpdateStatus`. |
 | `createdAt` | `string` | Creation timestamp (ISO 8601). |
 

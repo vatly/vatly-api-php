@@ -4,6 +4,30 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+### Upgrading
+
+- **PHP 8.1 or later is required.** PHP 8.0 is no longer supported; CI now covers 8.1 to 8.5.
+- **`metadata` is an array on every resource**: `Checkout`, `Customer`, `Order` and `Refund` return `array<string, string>|null`, the same as the webhook events already did. It was a `stdClass`.
+  ```php
+  // Before
+  $refund->metadata->ticketId;
+  // After
+  $refund->metadata['ticketId'];
+  ```
+- **`pendingUpdates` is typed**: `OneOffProduct->pendingUpdates` is a `PendingOneOffProductUpdate` and `SubscriptionPlan->pendingUpdates` a `PendingSubscriptionPlanUpdate`, instead of a `stdClass`. Reading fields works as before (`$plan->pendingUpdates->interval`, `->basePrice->value`); a field that is not changing is `null` instead of missing, so replace `isset()`/`property_exists()` checks with `!== null`.
+- **`WebhookEvent->object` is an array**, the decoded JSON, matching `WebhookReceived::$object`. It was a `stdClass`.
+  ```php
+  // Before
+  $event->object->status;
+  // After
+  $event->object['status'];
+  ```
+- **Value objects and webhook event DTOs are read-only.** `Money`, `Address`, `Link`, `Mandate`, the tax summary types, `Discount`, `OrderLineData`, `OrderLineRelatedResources`, `PortalSession`, `ScheduledSubscriptionUpdate`, `WebhookPayload` and every webhook event now use `readonly` properties. Assigning to them throws an `Error`; build a new object instead. `Address` now takes its fields as (optional, named) constructor arguments.
+
+### Fixed
+
+- **`Subscription->startedAt` is nullable.** The API sends `null` before a subscription has started, which made hydration throw a `TypeError`.
+
 ## v0.1.0-alpha.43 - 2026-12-03
 
 ### Added

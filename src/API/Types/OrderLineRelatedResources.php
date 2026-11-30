@@ -28,7 +28,7 @@ class OrderLineRelatedResources
          *
          * @example subscription_Hn5xWqVfKm8RjTgYbUcP
          */
-        public ?string $subscriptionId = null,
+        public readonly ?string $subscriptionId = null,
     ) {
         //
     }

@@ -2,34 +2,29 @@
 
 namespace Vatly\API\Types;
 
+/**
+ * @immutable
+ */
 class Address
 {
-    public string $fullName = '';
-
-    public string $streetAndNumber = '';
-
-    public string $streetAdditional = '';
-
-    public string $postalCode = '';
-
-    public string $city = '';
-
-    public string $region = '';
-
-    public string $countryCode = '';
-
-    public string $country = '';
-
-    public string $companyName = '';
-
-    public string $taxId = '';
-
-    public string $email = '';
-
+    public function __construct(
+        public readonly string $fullName = '',
+        public readonly string $streetAndNumber = '',
+        public readonly string $streetAdditional = '',
+        public readonly string $postalCode = '',
+        public readonly string $city = '',
+        public readonly string $region = '',
+        public readonly string $countryCode = '',
+        public readonly string $country = '',
+        public readonly string $companyName = '',
+        public readonly string $taxId = '',
+        public readonly string $email = '',
+    ) {
+        //
+    }
 
     /**
-     * @param $value object|array
-     * @return Address
+     * @param object|array<string, mixed> $value
      */
     public static function createResourceFromApiResult($value): Address
     {
@@ -37,19 +32,18 @@ class Address
             $value = (object) $value;
         }
 
-        $address = new self();
-        $address->fullName = $value->fullName ?? '';
-        $address->streetAndNumber = $value->streetAndNumber ?? '';
-        $address->streetAdditional = $value->streetAdditional ?? '';
-        $address->postalCode = $value->postalCode ?? '';
-        $address->city = $value->city ?? '';
-        $address->region = $value->region ?? '';
-        $address->countryCode = $value->countryCode ?? '';
-        $address->country = $value->country ?? '';
-        $address->companyName = $value->companyName ?? '';
-        $address->taxId = $value->taxId ?? '';
-        $address->email = $value->email ?? '';
-
-        return $address;
+        return new self(
+            fullName: (string) ($value->fullName ?? ''),
+            streetAndNumber: (string) ($value->streetAndNumber ?? ''),
+            streetAdditional: (string) ($value->streetAdditional ?? ''),
+            postalCode: (string) ($value->postalCode ?? ''),
+            city: (string) ($value->city ?? ''),
+            region: (string) ($value->region ?? ''),
+            countryCode: (string) ($value->countryCode ?? ''),
+            country: (string) ($value->country ?? ''),
+            companyName: (string) ($value->companyName ?? ''),
+            taxId: (string) ($value->taxId ?? ''),
+            email: (string) ($value->email ?? ''),
+        );
     }
 }

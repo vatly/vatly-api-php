@@ -26,9 +26,9 @@ class SubscriptionPlanUpdateApproved
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $subscriptionPlanId,
-        public bool $testmode,
-        public ApiSubscriptionPlan $subscriptionPlan,
+        public readonly string $subscriptionPlanId,
+        public readonly bool $testmode,
+        public readonly ApiSubscriptionPlan $subscriptionPlan,
     ) {
         //
     }

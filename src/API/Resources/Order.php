@@ -75,7 +75,14 @@ class Order extends BaseResource
      */
     public ?string $cancellationReason = null;
 
-    public $metadata = null;
+    /**
+     * Your custom metadata: string values keyed by string, or `null` when none
+     * was set.
+     *
+     * @var array<string, string>|null
+     * @example ["order_id" => "123456"]
+     */
+    public ?array $metadata = null;
 
     public OrderLinks $links;
 

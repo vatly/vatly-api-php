@@ -32,21 +32,21 @@ class RefundCanceled
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $refundId,
-        public string $status,
-        public Money $total,
-        public Money $subtotal,
-        public TaxSummaryCollection $taxSummary,
-        public string $originalOrderId,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $refundId,
+        public readonly string $status,
+        public readonly Money $total,
+        public readonly Money $subtotal,
+        public readonly TaxSummaryCollection $taxSummary,
+        public readonly string $originalOrderId,
+        public readonly bool $testmode,
         /**
          * The credit order Vatly created from this refund, when one exists; its
          * customerInvoice is the credit note. Typically null for a canceled
          * refund (no credit order materialized), but carried for consistency with
          * the other refund events and so consumers never need a follow-up GetRefund.
          */
-        public ?string $orderId = null,
+        public readonly ?string $orderId = null,
         /**
          * The `metadata` sent when the refund was created, as a string map, or
          * null when none was sent (including refunds created before Vatly stored
@@ -54,13 +54,13 @@ class RefundCanceled
          *
          * @var array<string, mixed>|null
          */
-        public ?array $metadata = null,
+        public readonly ?array $metadata = null,
         /**
          * The refund's lines. Each carries `originalOrderLineId`, `productType`
          * and `productId`, so you can tell which product a partial refund was
          * for. Null when the payload has no `lines` key.
          */
-        public ?RefundLineCollection $lines = null,
+        public readonly ?RefundLineCollection $lines = null,
     ) {
         //
     }

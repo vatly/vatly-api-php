@@ -239,6 +239,6 @@ From v1.0.0, this package follows [semantic versioning](https://semver.org): a m
 
 ## Requirements
 
-- PHP 8.0+
+- PHP 8.1+
 - cURL extension
 - JSON extension

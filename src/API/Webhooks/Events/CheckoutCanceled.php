@@ -30,12 +30,12 @@ class CheckoutCanceled
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $checkoutId,
-        public ?string $customerId,
-        public ?string $orderId,
-        public string $status,
-        public bool $testmode,
-        public ?array $metadata = null,
+        public readonly string $checkoutId,
+        public readonly ?string $customerId,
+        public readonly ?string $orderId,
+        public readonly string $status,
+        public readonly bool $testmode,
+        public readonly ?array $metadata = null,
     ) {
         //
     }

@@ -31,13 +31,13 @@ class SubscriptionStarted
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $subscriptionId,
-        public string $planId,
-        public string $type,
-        public string $name,
-        public int $quantity,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $subscriptionId,
+        public readonly string $planId,
+        public readonly string $type,
+        public readonly string $name,
+        public readonly int $quantity,
+        public readonly bool $testmode,
         /**
          * Payment method on file at the time the webhook fires. `null` when
          * no mandate has bound yet — the API briefly returns `mandate: null`
@@ -47,7 +47,7 @@ class SubscriptionStarted
          * together inside the Mandate object so listeners can't accidentally
          * mix old + new values.
          */
-        public ?Mandate $mandate = null,
+        public readonly ?Mandate $mandate = null,
     ) {
         //
     }

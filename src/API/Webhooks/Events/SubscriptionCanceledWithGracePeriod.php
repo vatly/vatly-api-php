@@ -25,10 +25,10 @@ class SubscriptionCanceledWithGracePeriod
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $subscriptionId,
-        public DateTimeInterface $endsAt,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $subscriptionId,
+        public readonly DateTimeInterface $endsAt,
+        public readonly bool $testmode,
         /**
          * Why the subscription was canceled, read straight from the delivery, or
          * `null` if absent. Typically `customer_request` or `merchant_request`
@@ -36,7 +36,7 @@ class SubscriptionCanceledWithGracePeriod
          *
          * @see \Vatly\API\Types\CancellationReason
          */
-        public ?string $cancellationReason = null,
+        public readonly ?string $cancellationReason = null,
     ) {
         //
     }

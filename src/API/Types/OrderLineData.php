@@ -31,22 +31,22 @@ class OrderLineData
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $vatlyId,
-        public string $description,
-        public int $quantity,
-        public Money $basePrice,
-        public Money $total,
-        public Money $subtotal,
-        public ?TaxSummaryCollection $taxSummary = null,
-        public ?string $productType = null,
-        public ?string $productId = null,
+        public readonly string $vatlyId,
+        public readonly string $description,
+        public readonly int $quantity,
+        public readonly Money $basePrice,
+        public readonly Money $total,
+        public readonly Money $subtotal,
+        public readonly ?TaxSummaryCollection $taxSummary = null,
+        public readonly ?string $productType = null,
+        public readonly ?string $productId = null,
         /**
          * The line's `relatedResources`. Null on historical lines, on lines
          * unrelated to a subscription, and when the payload leaves the key
          * out. On an initial signup line its `subscriptionId` is null until
          * the subscription is available.
          */
-        public ?OrderLineRelatedResources $relatedResources = null,
+        public readonly ?OrderLineRelatedResources $relatedResources = null,
         /**
          * This line's share of each discount, in the order they apply. Empty
          * when the line has no discount or the payload leaves the key out.
@@ -55,7 +55,7 @@ class OrderLineData
          *
          * @var Discount[]
          */
-        public array $discounts = [],
+        public readonly array $discounts = [],
     ) {
     }
 

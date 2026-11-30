@@ -21,7 +21,7 @@ Below you'll find all properties for the Vatly Refund resource.
 | `taxSummary` | `TaxSummaryCollection` | Tax breakdown by rate. |
 | `lines` | `array` | The refund lines. Use `$refund->lines()` for a collection of `RefundLine` objects. |
 | `testmode` | `bool` | Whether this is a test refund. |
-| `metadata` | `object \| null` | The `metadata` sent when the refund was created, read as `$refund->metadata->ticketId`. `null` when none was sent, including refunds created before Vatly stored refund metadata. |
+| `metadata` | `array \| null` | The `metadata` sent when the refund was created, read as `$refund->metadata['ticketId']`. `null` when none was sent, including refunds created before Vatly stored refund metadata. |
 | `createdAt` | `string` | Creation timestamp (ISO 8601). |
 | `links` | `RefundLinks` | Links to this refund, the original order, the credit note order (`null` until there is one) and `customerInvoice`, the customer-portal page of the refund's credit note (`null` until the refund is processed). The `customerInvoice` URL is signed and expires after 72 hours (the customer then sees a page to request a new link). |
 
@@ -93,7 +93,7 @@ $refund = $vatly->orderRefunds->createForOrderId('order_abc123', [
 
 echo $refund->id;
 echo $refund->status;
-echo $refund->metadata->ticketId; // 'SUPPORT-12345'
+echo $refund->metadata['ticketId']; // 'SUPPORT-12345'
 ```
 
 

@@ -37,12 +37,12 @@ class SubscriptionBillingUpdated
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $subscriptionId,
-        public string $planId,
-        public string $name,
-        public int $quantity,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $subscriptionId,
+        public readonly string $planId,
+        public readonly string $name,
+        public readonly int $quantity,
+        public readonly bool $testmode,
         /**
          * Payment method on file after the update. `null` when enrichment fell
          * back to the webhook payload and it carried no mandate — consumers
@@ -50,7 +50,7 @@ class SubscriptionBillingUpdated
          * mandate's method + maskedIdentifier are atomically bound together
          * inside the Mandate object so listeners can't mix old + new values.
          */
-        public ?Mandate $mandate = null,
+        public readonly ?Mandate $mandate = null,
     ) {
         //
     }

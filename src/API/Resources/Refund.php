@@ -62,10 +62,10 @@ class Refund extends BaseResource
      * values, or `null` when none was sent (including refunds created before
      * Vatly stored refund metadata, and older responses without the key).
      *
-     * @var object|null
+     * @var array<string, string>|null
      * @example ["ticketId" => "SUPPORT-12345"]
      */
-    public $metadata = null;
+    public ?array $metadata = null;
 
     public function lines(): RefundLineCollection
     {

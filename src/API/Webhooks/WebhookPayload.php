@@ -16,14 +16,14 @@ class WebhookPayload
      *
      * @example webhook_event_Qk8pRtSvWm2NjLhYcZaE
      */
-    public string $id;
+    public readonly string $id;
 
     /**
      * Resource type identifier.
      *
      * @example webhook_event
      */
-    public string $resource;
+    public readonly string $resource;
 
     /**
      * Name of the event that triggered this webhook.
@@ -31,35 +31,35 @@ class WebhookPayload
      * @see \Vatly\API\Types\WebhookEventName
      * @example order.paid
      */
-    public string $eventName;
+    public readonly string $eventName;
 
     /**
      * Type of the resource this event relates to.
      *
      * @example order
      */
-    public string $entityType;
+    public readonly string $entityType;
 
     /**
      * ID of the resource this event relates to.
      *
      * @example order_Hn5xWqVfKm8RjTgYbUcP
      */
-    public string $entityId;
+    public readonly string $entityId;
 
     /**
      * The full resource payload at the time of the event.
      *
      * @var object|null
      */
-    public ?object $object;
+    public readonly ?object $object;
 
     /**
      * @example 2023-08-11T10:48:51+02:00
      */
-    public string $createdAt;
+    public readonly string $createdAt;
 
-    public bool $testmode;
+    public readonly bool $testmode;
 
     /**
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.

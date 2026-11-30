@@ -28,16 +28,16 @@ class SubscriptionCanceledForNonpayment
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $subscriptionId,
-        public DateTimeInterface $endsAt,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $subscriptionId,
+        public readonly DateTimeInterface $endsAt,
+        public readonly bool $testmode,
         /**
          * Why the subscription was canceled — `payment_failure` for this event.
          *
          * @see CancellationReason
          */
-        public string $cancellationReason = CancellationReason::PAYMENT_FAILURE,
+        public readonly string $cancellationReason = CancellationReason::PAYMENT_FAILURE,
     ) {
         //
     }

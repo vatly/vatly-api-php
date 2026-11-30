@@ -26,9 +26,9 @@ class OneOffProductUpdateApproved
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $oneOffProductId,
-        public bool $testmode,
-        public ApiOneOffProduct $oneOffProduct,
+        public readonly string $oneOffProductId,
+        public readonly bool $testmode,
+        public readonly ApiOneOffProduct $oneOffProduct,
     ) {
         //
     }

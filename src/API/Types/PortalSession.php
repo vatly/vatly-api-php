@@ -19,17 +19,17 @@ class PortalSession
         /**
          * Single-use HTTPS URL to redirect the customer to.
          */
-        public string $url,
+        public readonly string $url,
         /**
          * Expiry of the one-time entry link (ISO 8601), not of the resulting
          * browser session.
          */
-        public string $expiresAt,
+        public readonly string $expiresAt,
         /**
          * The validated absolute HTTPS return URL supplied in the request, or
          * `null`.
          */
-        public ?string $returnUrl = null,
+        public readonly ?string $returnUrl = null,
     ) {
         //
     }

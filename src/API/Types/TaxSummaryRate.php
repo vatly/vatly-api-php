@@ -4,9 +4,9 @@ namespace Vatly\API\Types;
 
 class TaxSummaryRate
 {
-    public string $name;
-    public float $percentage;
-    public float $taxablePercentage;
+    public readonly string $name;
+    public readonly float $percentage;
+    public readonly float $taxablePercentage;
 
     public function __construct(string $name, float $percentage, float $taxablePercentage)
     {

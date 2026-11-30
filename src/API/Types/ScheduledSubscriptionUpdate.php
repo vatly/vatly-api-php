@@ -18,18 +18,18 @@ namespace Vatly\API\Types;
 class ScheduledSubscriptionUpdate
 {
     public function __construct(
-        public string $subscriptionPlanId,
-        public string $name,
-        public string $description,
-        public Money $basePrice,
-        public int $quantity,
-        public string $interval,
-        public int $intervalCount,
+        public readonly string $subscriptionPlanId,
+        public readonly string $name,
+        public readonly string $description,
+        public readonly Money $basePrice,
+        public readonly int $quantity,
+        public readonly string $interval,
+        public readonly int $intervalCount,
         /**
          * When the change takes effect — the subscription's next renewal date
          * (ISO 8601), or `null` if the subscription has no scheduled renewal.
          */
-        public ?string $effectiveAt = null,
+        public readonly ?string $effectiveAt = null,
     ) {
         //
     }
