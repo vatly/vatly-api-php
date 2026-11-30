@@ -6177,9 +6177,9 @@ components:
             quantity changes during the trial. A percentage applies to every
             product's first payment. A fixed amount is split over the same first
             payments in proportion to their prices, as a percentage of the same
-            size would be, keeping at least the smallest unit payable today. A
-            checkout with tax-inclusive prices and a subscription on trial cannot
-            take a discount yet and returns a `422`.
+            size would be, keeping at least the smallest unit payable today. On
+            tax-inclusive prices a fixed amount includes VAT, on today's lines and
+            on the first payment after a trial alike.
 
             The resulting order and its lines list the discount under `discounts`.
           maxItems: 1
