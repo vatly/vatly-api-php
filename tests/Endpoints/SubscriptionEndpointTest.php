@@ -200,7 +200,7 @@ class SubscriptionEndpointTest extends BaseEndpointTest
         /** @var Subscription $subscription */
         $subscription = ResourceFactory::createResourceFromApiResult((object) $this->subscriptionDemoData('subscription_123'), new Subscription($this->client));
 
-        $this->httpClient->setSendReturnObjectFromArray($this->subscriptionDemoData('subscription_123', SubscriptionStatus::CANCELED));
+        $this->httpClient->setSendReturnNull();
         $subscription->cancel();
 
         $this->assertWasSentOnly(
@@ -236,6 +236,38 @@ class SubscriptionEndpointTest extends BaseEndpointTest
         }
 
         $this->assertSame(0, $this->httpClient->countRecordedSends());
+    }
+
+    /** @test */
+    public function cancel_sends_a_delete_and_accepts_a_204_without_a_body()
+    {
+        $this->httpClient->setSendReturnNull();
+
+        $this->client->subscriptions->cancel('subscription_123');
+
+        $this->assertWasSentOnly(
+            VatlyApiClient::HTTP_DELETE,
+            self::API_ENDPOINT_URL.'/subscriptions/subscription_123',
+            [],
+            null
+        );
+    }
+
+    /** @test */
+    public function can_cancel_subscription_from_the_resource()
+    {
+        /** @var Subscription $subscription */
+        $subscription = ResourceFactory::createResourceFromApiResult((object) $this->subscriptionDemoData('subscription_123'), new Subscription($this->client));
+
+        $this->httpClient->setSendReturnNull();
+        $subscription->cancel(immediately: true);
+
+        $this->assertWasSentOnly(
+            VatlyApiClient::HTTP_DELETE,
+            self::API_ENDPOINT_URL.'/subscriptions/subscription_123?immediately=true',
+            [],
+            null
+        );
     }
 
     /** @test */

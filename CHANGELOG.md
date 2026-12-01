@@ -4,6 +4,10 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+### Fixed
+
+- **Docs: `subscriptions->cancel()` returns nothing.** The subscriptions guide assigned its result to `$subscription` and read `status` from it, but the API answers `DELETE /v1/subscriptions/{id}` with `204 No Content` and `cancel()` has returned `void` since v0.1.0-alpha.40. The guide now fetches the subscription with `get()` to read its new status, and shows `immediately: true` and `$subscription->cancel()`. No code change.
+
 ## v0.1.0-alpha.41 - 2026-11-30
 
 ### Added
