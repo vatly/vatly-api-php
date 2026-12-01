@@ -169,18 +169,31 @@ If you do not provide a custom key, the SDK generates one automatically for the 
 
 
 
-Cancel a subscription. The subscription will remain active until the end of the current billing period.
+Cancel a subscription. By default it stays active until the end of the current billing period, and you can resume it until then. Pass `immediately: true` to end it now.
 
-
-
+`cancel()` returns nothing: the API answers `204 No Content`. Fetch the subscription again to read its new status, or handle the `subscription.canceled_with_grace_period` or `subscription.canceled_immediately` webhook.
 
 ```php
-$subscription = $vatly->subscriptions->cancel('subscription_abc123');
+$vatly->subscriptions->cancel('subscription_abc123');
 
-// Subscription is now on grace period until current period ends
+// Read the new state
+$subscription = $vatly->subscriptions->get('subscription_abc123');
 echo $subscription->status;        // 'on_grace_period'
 echo $subscription->renewedUntil;  // Current billing period end
+
+// Or end another subscription now instead of at the end of the period
+$vatly->subscriptions->cancel('subscription_other', immediately: true);
 ```
+
+If you already have a `Subscription` resource instance:
+
+```php
+$subscription->cancel();                  // at the end of the period
+// or
+$subscription->cancel(immediately: true); // now
+```
+
+The instance is not updated; fetch the subscription again with `get()` to read its new status.
 
 
 
