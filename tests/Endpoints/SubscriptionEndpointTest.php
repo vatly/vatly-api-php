@@ -239,7 +239,7 @@ class SubscriptionEndpointTest extends BaseEndpointTest
     }
 
     /** @test */
-    public function cancel_sends_a_delete_and_accepts_a_204_without_a_body()
+    public function cancel_sends_a_delete_without_a_query_string(): void
     {
         $this->httpClient->setSendReturnNull();
 
@@ -254,7 +254,7 @@ class SubscriptionEndpointTest extends BaseEndpointTest
     }
 
     /** @test */
-    public function can_cancel_subscription_from_the_resource()
+    public function resource_cancel_passes_immediately_through(): void
     {
         /** @var Subscription $subscription */
         $subscription = ResourceFactory::createResourceFromApiResult((object) $this->subscriptionDemoData('subscription_123'), new Subscription($this->client));

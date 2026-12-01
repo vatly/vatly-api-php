@@ -181,16 +181,19 @@ $subscription = $vatly->subscriptions->get('subscription_abc123');
 echo $subscription->status;        // 'on_grace_period'
 echo $subscription->renewedUntil;  // Current billing period end
 
-// End it now instead of at the end of the period
-$vatly->subscriptions->cancel('subscription_abc123', immediately: true);
+// Or end another subscription now instead of at the end of the period
+$vatly->subscriptions->cancel('subscription_other', immediately: true);
 ```
 
 If you already have a `Subscription` resource instance:
 
 ```php
-$subscription->cancel();
-$subscription->cancel(immediately: true);
+$subscription->cancel();                 // at the end of the period
+// or
+$subscription->cancel(immediately: true); // now
 ```
+
+The instance is not updated; fetch the subscription again with `get()` to read its new status.
 
 
 
