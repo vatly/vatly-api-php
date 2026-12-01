@@ -4,6 +4,10 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- `openapi.yaml` matches docs.vatly.com/openapi.yaml: `DELETE /v1/subscriptions/{subscriptionId}` documents a repeated cancel as a `204` no-op, and its `422` as a validation error. No code change.
+
 ## v0.1.0-alpha.42 - 2026-12-01
 
 ### Fixed
