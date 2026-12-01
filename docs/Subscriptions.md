@@ -188,7 +188,7 @@ $vatly->subscriptions->cancel('subscription_other', immediately: true);
 If you already have a `Subscription` resource instance:
 
 ```php
-$subscription->cancel();                 // at the end of the period
+$subscription->cancel();                  // at the end of the period
 // or
 $subscription->cancel(immediately: true); // now
 ```
