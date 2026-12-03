@@ -4,6 +4,8 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+## v0.1.0-alpha.43 - 2026-12-03
+
 ### Added
 
 - **Refund lines say which order line and product they reverse.** `RefundLine` has `originalOrderLineId`, `productType` and `productId` (all nullable).
