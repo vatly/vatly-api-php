@@ -27,6 +27,26 @@ Below you'll find all properties for the Vatly Refund resource.
 
 ---
 
+### Refund line properties
+
+Besides `id`, `description`, `quantity`, `basePrice`, `total`, `subtotal` and `taxes`, each refund line says which order line it reverses:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `originalOrderLineId` | `string \| null` | The `id` of the line on the original order, which is the `itemId` a partial refund was requested for. |
+| `productType` | `string \| null` | The original order line's `productType`, such as `one_off_product`, `subscription_plan` or `subscription`. New values may appear. |
+| `productId` | `string \| null` | The original order line's `productId`. `null` when that line has no product. |
+
+```php
+foreach ($refund->lines() as $line) {
+    if ($line->productType === 'one_off_product') {
+        revokeAccess($line->productId);
+    }
+}
+```
+
+A refund line on a partial refund carries quantity 1 and an amount, not a number of refunded units.
+
 ## Create a partial refund
 
 `POST /v1/orders/:orderId/refunds`

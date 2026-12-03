@@ -4,6 +4,18 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+- **Refund lines say which order line and product they reverse.** `RefundLine` has `originalOrderLineId`, `productType` and `productId` (all nullable).
+- **`RefundCompleted`, `RefundFailed` and `RefundCanceled` carry `lines`**, a `RefundLineCollection`, as a new optional last argument. It is `null` when the payload has no `lines` key.
+- **`ServiceUnavailableException`** for a `503`, which extends `ApiException`. Vatly answers it before processing the request, so retrying with the same idempotency key after `getRetryAfter()` seconds is safe.
+- **`ApiException::getErrorCode()`** returns the error body's machine-readable `code`, such as `service_unavailable`, or `null`.
+- `openapi.yaml` matches docs.vatly.com/openapi.yaml.
+
+### Fixed
+
+- **A link without a `type`, or in a shape the SDK doesn't know, no longer breaks hydration.** It threw a `TypeError` on every resource and webhook event. A link without a `type` now gets an empty `type`, and any other shape is kept as sent.
+
 ### Changed
 
 - `openapi.yaml` matches docs.vatly.com/openapi.yaml: `DELETE /v1/subscriptions/{subscriptionId}` documents a repeated cancel as a `204` no-op, and its `422` as a validation error. No code change.

@@ -12,6 +12,7 @@ use Vatly\API\Exceptions\ForbiddenException;
 use Vatly\API\Exceptions\InvalidSignatureException;
 use Vatly\API\Exceptions\NotFoundException;
 use Vatly\API\Exceptions\RateLimitException;
+use Vatly\API\Exceptions\ServiceUnavailableException;
 use Vatly\API\Exceptions\ValidationException;
 use Vatly\API\Exceptions\VatlyException;
 use Vatly\API\Exceptions\WebhookSecretNotConfiguredException;
@@ -30,6 +31,7 @@ class ApiExceptionTest extends TestCase
             422 => ValidationException::class,
             429 => RateLimitException::class,
             500 => ApiException::class,
+            503 => ServiceUnavailableException::class,
         ];
 
         foreach ($expected as $status => $class) {
@@ -131,5 +133,28 @@ class ApiExceptionTest extends TestCase
         $this->assertInstanceOf(VatlyException::class, ApiException::fromResponse(404, '{"message":"Checkout not found."}'));
         $this->assertInstanceOf(VatlyException::class, new InvalidSignatureException('Invalid webhook signature'));
         $this->assertInstanceOf(VatlyException::class, new WebhookSecretNotConfiguredException());
+    }
+
+    /** @test */
+    public function aServiceUnavailableCarriesItsCodeAndRetryAfter(): void
+    {
+        $exception = ApiException::fromResponse(
+            503,
+            '{"message":"Vatly could not handle the request just now.","code":"service_unavailable"}',
+            ['Retry-After' => '30'],
+        );
+
+        $this->assertInstanceOf(ServiceUnavailableException::class, $exception);
+        $this->assertSame('service_unavailable', $exception->getErrorCode());
+        $this->assertSame(30, $exception->getRetryAfter());
+        $this->assertSame(503, $exception->getCode());
+    }
+
+    /** @test */
+    public function anUnknownErrorCodeIsKeptAndAMissingOneIsNull(): void
+    {
+        $this->assertSame('some_future_code', ApiException::fromResponse(400, '{"message":"x","code":"some_future_code"}')->getErrorCode());
+        $this->assertNull(ApiException::fromResponse(400, '{"message":"x"}')->getErrorCode());
+        $this->assertNull(ApiException::fromResponse(400, '{"message":"x","code":42}')->getErrorCode());
     }
 }

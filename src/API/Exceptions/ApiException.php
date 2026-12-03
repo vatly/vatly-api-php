@@ -34,12 +34,15 @@ class ApiException extends Exception implements VatlyException
 
     private ?int $retryAfter = null;
 
+    private ?string $errorCode = null;
+
     /**
      * Build the exception for an error response from the Vatly API.
      *
      * Returns the subclass for the status: 401 {@see AuthenticationException},
      * 403 {@see ForbiddenException}, 404 {@see NotFoundException}, 409 {@see ConflictException},
-     * 422 {@see ValidationException} and 429 {@see RateLimitException}. Other statuses
+     * 422 {@see ValidationException}, 429 {@see RateLimitException} and
+     * 503 {@see ServiceUnavailableException}. Other statuses
      * return an ApiException.
      *
      * @param array<string, string|string[]> $responseHeaders Header names in any case.
@@ -62,6 +65,7 @@ class ApiException extends Exception implements VatlyException
             409 => ConflictException::class,
             422 => ValidationException::class,
             429 => RateLimitException::class,
+            503 => ServiceUnavailableException::class,
             default => self::class,
         };
 
@@ -71,6 +75,7 @@ class ApiException extends Exception implements VatlyException
         $exception->details = is_array($body['details'] ?? null) ? $body['details'] : [];
         $exception->errors = self::parseErrors($body['errors'] ?? null);
         $exception->retryAfter = self::parseRetryAfter($responseHeaders);
+        $exception->errorCode = is_string($body['code'] ?? null) ? $body['code'] : null;
 
         return $exception;
     }
@@ -117,11 +122,23 @@ class ApiException extends Exception implements VatlyException
 
     /**
      * Seconds to wait before retrying, from the response's `Retry-After` header.
-     * Sent on `429` responses, and on a `409` while an idempotent request is in progress.
+     * Sent on `429` and `503` responses, and on a `409` while an idempotent request
+     * is in progress.
      */
     public function getRetryAfter(): ?int
     {
         return $this->retryAfter;
+    }
+
+    /**
+     * The error body's machine-readable `code`, such as `service_unavailable`, or
+     * `null` when the response had none. New codes may be added: treat an unknown
+     * one like an error without a code. (`getCode()` is PHP's own exception code,
+     * which holds the HTTP status.)
+     */
+    public function getErrorCode(): ?string
+    {
+        return $this->errorCode;
     }
 
     /**

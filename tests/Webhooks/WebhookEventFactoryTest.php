@@ -755,6 +755,86 @@ class WebhookEventFactoryTest extends BaseTestCase
         $this->assertNull($event->metadata);
     }
 
+    /**
+     * @dataProvider refundEventProvider
+     */
+    public function test_refund_events_carry_lines_with_the_refunded_order_line_and_product(string $eventName, string $status, string $eventClass): void
+    {
+        $line = fn (string $id, array $extra) => [
+            'id' => $id,
+            'resource' => 'refundline',
+            'description' => 'Refund',
+            'quantity' => 1,
+            'basePrice' => ['currency' => 'EUR', 'value' => '8.26'],
+            'total' => ['currency' => 'EUR', 'value' => '10.00'],
+            'subtotal' => ['currency' => 'EUR', 'value' => '8.26'],
+            'taxes' => [],
+        ] + $extra;
+
+        $event = $this->factory->createFromWebhook($this->makeWebhook(
+            eventName: $eventName,
+            entityType: 'refund',
+            entityId: 'refund_lines_1',
+            object: $this->fatRefund([
+                'id' => 'refund_lines_1',
+                'customerId' => 'cus_456',
+                'status' => $status,
+                'originalOrderId' => 'ord_original_1',
+                'total' => ['currency' => 'EUR', 'value' => '10.00'],
+                'subtotal' => ['currency' => 'EUR', 'value' => '8.26'],
+                'taxRates' => [],
+                'lines' => [
+                    $line('refund_item_1', [
+                        'originalOrderLineId' => 'order_item_ebook',
+                        'productType' => 'one_off_product',
+                        'productId' => 'one_off_product_ebook',
+                    ]),
+                    $line('refund_item_2', [
+                        'originalOrderLineId' => 'order_item_fee',
+                        'productType' => null,
+                        'productId' => null,
+                    ]),
+                    $line('refund_item_from_older_payload', []),
+                ],
+            ]),
+        ));
+
+        $this->assertInstanceOf($eventClass, $event);
+        $this->assertCount(3, $event->lines);
+        $this->assertSame('refund_item_1', $event->lines[0]->id);
+        $this->assertSame('order_item_ebook', $event->lines[0]->originalOrderLineId);
+        $this->assertSame('one_off_product', $event->lines[0]->productType);
+        $this->assertSame('one_off_product_ebook', $event->lines[0]->productId);
+        $this->assertSame(826, $event->lines[0]->subtotal->toCents());
+        $this->assertSame('order_item_fee', $event->lines[1]->originalOrderLineId);
+        $this->assertNull($event->lines[1]->productType);
+        $this->assertNull($event->lines[1]->productId);
+        $this->assertNull($event->lines[2]->originalOrderLineId);
+        $this->assertNull($event->lines[2]->productType);
+    }
+
+    public function test_refund_event_has_null_lines_when_the_payload_has_no_lines_key(): void
+    {
+        $event = $this->factory->createFromWebhook($this->makeWebhook(
+            eventName: 'refund.completed',
+            entityType: 'refund',
+            entityId: 'refund_no_lines',
+            object: $this->fatRefund([
+                'id' => 'refund_no_lines',
+                'customerId' => 'cus_456',
+                'status' => 'refunded',
+                'originalOrderId' => 'ord_original_1',
+                'total' => ['currency' => 'EUR', 'value' => '10.00'],
+                'subtotal' => ['currency' => 'EUR', 'value' => '8.26'],
+                'taxRates' => [],
+                'withoutLinesKey' => true,
+            ]),
+        ));
+
+        $this->assertInstanceOf(RefundCompleted::class, $event);
+        $this->assertNull($event->lines);
+    }
+
     public function test_it_creates_refund_failed_event_from_fat_payload(): void
     {
         $webhook = $this->makeWebhook(
@@ -1421,8 +1501,12 @@ class WebhookEventFactoryTest extends BaseTestCase
             'total' => $data['total'],
             'subtotal' => $data['subtotal'],
             'taxSummary' => $this->fatTaxSummary($data['taxRates'], $currency),
-            'lines' => [],
+            'lines' => $data['lines'] ?? [],
         ];
+
+        if (array_key_exists('withoutLinesKey', $data)) {
+            unset($object['lines']);
+        }
 
         if (array_key_exists('links', $data)) {
             $object['links'] = $data['links'];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vatly\API\Webhooks\Events;
 
 use Vatly\API\Resources\Refund as ApiRefund;
+use Vatly\API\Resources\RefundLineCollection;
 use Vatly\API\Types\Money;
 use Vatly\API\Types\TaxSummaryCollection;
 use Vatly\API\Types\WebhookEventName;
@@ -63,6 +64,12 @@ class RefundCompleted
          * @var array<string, mixed>|null
          */
         public ?array $metadata = null,
+        /**
+         * The refund's lines. Each carries `originalOrderLineId`, `productType`
+         * and `productId`, so you can tell which product a partial refund was
+         * for. Null when the payload has no `lines` key.
+         */
+        public ?RefundLineCollection $lines = null,
     ) {
         //
     }
@@ -81,6 +88,7 @@ class RefundCompleted
             orderId: $refund->orderId,
             customerInvoiceUrl: $refund->links->customerInvoice->href ?? null,
             metadata: self::normalizeMetadata($refund->metadata),
+            lines: isset($refund->lines) ? $refund->lines() : null,
         );
     }
 }
