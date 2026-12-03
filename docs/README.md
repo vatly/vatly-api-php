@@ -193,6 +193,7 @@ When the API answers with an error, the SDK throws an `ApiException`, or the sub
 | `409` | `ConflictException` | For example, an idempotency key reused with other parameters, or a request still in progress. |
 | `422` | `ValidationException` | The request is invalid. `getErrors()` lists the messages per field. |
 | `429` | `RateLimitException` | Too many requests. Wait `getRetryAfter()` seconds. |
+| `503` | `ServiceUnavailableException` | Vatly is temporarily unavailable, or creating checkouts is paused. Nothing was processed: retry the same request, with the same idempotency key, after `getRetryAfter()` seconds. |
 | other | `ApiException` | Any other error status. |
 
 An `ApiException` without a status code means no response arrived (for example, a connection error), or the SDK refused the call before sending it.
@@ -203,7 +204,8 @@ An `ApiException` without a status code means no response arrived (for example, 
 | `getStatusCode()` | The HTTP status, or `null` when there was no response. |
 | `getErrors()` | Validation messages per field (dot notation), such as `['products.0.id' => ['The selected products.0.id is invalid.']]`. |
 | `getDetails()` | The error's `details` object, such as `['idempotency_outcome' => 'in_progress']`. |
-| `getRetryAfter()` | Seconds from the `Retry-After` header, sent on `429` and on a `409` while an idempotent request is in progress. |
+| `getRetryAfter()` | Seconds from the `Retry-After` header, sent on `429` and `503`, and on a `409` while an idempotent request is in progress. |
+| `getErrorCode()` | The error's machine-readable `code`, such as `service_unavailable`, or `null`. New codes may be added. |
 | `getResponseBody()` | The raw response body. |
 
 Branch on the exception class or status code, not on the message text.

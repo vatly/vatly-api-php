@@ -20,13 +20,13 @@ class LinksResourceFactory
         }
 
         foreach ($apiResult as $property => $value) {
-            if (is_array($value)) {
-                $value = (object) $value;
-            }
-            if ($value === null) {
-                $resource->{$property} = null;
+            $link = is_array($value) ? (object) $value : $value;
+
+            if (is_object($link) && isset($link->href) && is_string($link->href)) {
+                $resource->{$property} = new Link($link->href, is_string($link->type ?? null) ? $link->type : '');
             } else {
-                $resource->{$property} = new Link($value->href, $value->type);
+                // A link in a shape the SDK doesn't know is kept as sent, never rejected.
+                $resource->{$property} = $value;
             }
         }
 

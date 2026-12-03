@@ -31,4 +31,30 @@ class RefundLine extends BaseResource
     public Money $subtotal;
 
     public TaxSummaryCollection $taxes;
+
+    /**
+     * The id of the line on the original order that this refund line reverses:
+     * the `itemId` a partial refund was requested for. Null only when an older
+     * response leaves the key out.
+     *
+     * @example order_item_Jk4pQrSvWm8NjLhYbUcP
+     */
+    public ?string $originalOrderLineId = null;
+
+    /**
+     * The `productType` of the original order line, such as `one_off_product`,
+     * `subscription_plan` or `subscription`. Carried as the raw API string:
+     * new values may appear.
+     *
+     * @example one_off_product
+     */
+    public ?string $productType = null;
+
+    /**
+     * The `productId` of the original order line. Null when that line has no
+     * product.
+     *
+     * @example one_off_product_Hn5xWqVfKm8RjTgYbUcP
+     */
+    public ?string $productId = null;
 }
