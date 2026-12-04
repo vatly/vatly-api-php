@@ -4,6 +4,8 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+## v0.1.0-alpha.44 - 2026-12-04
+
 ### Upgrading
 
 - **PHP 8.1 or later is required.** PHP 8.0 is no longer supported; CI now covers 8.1 to 8.5.
