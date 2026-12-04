@@ -4,6 +4,8 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+## v0.1.0-alpha.45 - 2026-12-04
+
 ### Upgrading
 
 - **`Money::toCents()` throws instead of returning a wrong number.** It used to assume two decimals for every currency: it dropped extra decimals (`"17.355"` became `1735`) and multiplied amounts in other currencies by 100 (`"100"` JPY became `10000`). It now throws a `MoneyConversionException` in those cases. EUR and USD amounts the API sends today convert exactly as before. To convert any currency, use the new `toMinorUnits()`:

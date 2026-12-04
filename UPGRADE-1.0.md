@@ -32,7 +32,7 @@ This lists what to change when you upgrade from v0.1.0-alpha.38 or earlier. Each
 - `pendingUpdates` is a `PendingOneOffProductUpdate` or `PendingSubscriptionPlanUpdate`; an unchanged field is `null` ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
 - Read fields the SDK doesn't declare from `getRawPayload()`; they are no longer set on the resource ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
 - Don't assign to `Money`, `Address` or other value objects; they are read-only ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
-- `Money::toCents()` throws for currencies without two decimals and for values with more decimals. Use `toMinorUnits()` for any currency (unreleased, see the CHANGELOG).
+- `Money::toCents()` throws for currencies without two decimals and for values with more decimals. Use `toMinorUnits()` for any currency ([alpha.45](CHANGELOG.md#v010-alpha45---2026-12-04)).
 
 ## Webhooks
 
