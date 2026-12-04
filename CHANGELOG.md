@@ -7,7 +7,7 @@ All notable changes to `vatly-api-php` will be documented in this file.
 ### Upgrading
 
 - **PHP 8.1 or later is required.** PHP 8.0 is no longer supported; CI now covers 8.1 to 8.5.
-- **`metadata` is an array on every resource**: `Checkout`, `Customer`, `Order` and `Refund` return `array<string, string>|null`, the same as the webhook events already did. It was a `stdClass`.
+- **`metadata` is an array on every resource**: `Checkout`, `Customer`, `Order` and `Refund` return `array<array-key, string>|null` (PHP turns a numeric key such as `"0"` into an integer key), the same as the webhook events already did. It was a `stdClass`.
   ```php
   // Before
   $refund->metadata->ticketId;
@@ -22,13 +22,13 @@ All notable changes to `vatly-api-php` will be documented in this file.
   // After
   $event->object['status'];
   ```
-- **Value objects and webhook event DTOs are read-only.** `Money`, `Address`, `Link`, `Mandate`, the tax summary types, `Discount`, `OrderLineData`, `OrderLineRelatedResources`, `PortalSession`, `ScheduledSubscriptionUpdate`, `WebhookPayload` and every webhook event now use `readonly` properties. Assigning to them throws an `Error`; build a new object instead. `Address` now takes its fields as (optional, named) constructor arguments. Read-only is shallow: an API resource, collection or object a DTO holds, such as `WebhookPayload->object` or a refund event's `lines`, can still be changed.
+- **Value objects and webhook event DTOs are read-only.** `Money`, `Address`, `Link`, `Mandate`, the tax summary types, `Discount`, `OrderLineData`, `OrderLineRelatedResources`, `PortalSession`, `ScheduledSubscriptionUpdate`, `WebhookPayload` and every webhook event now use `readonly` properties. Assigning to them throws an `Error`; build a new object instead. `Address` now takes its fields as (optional, named) constructor arguments. Read-only is shallow: you cannot change an array a DTO holds, but an object it holds, such as `WebhookPayload->object` or a refund event's `lines`, can still be changed.
 - **Clear cached or queued SDK objects when you deploy.** A resource, webhook event or value object serialized (for example by a cache or a queued job) with an earlier version can fail to unserialize, because `metadata`, `pendingUpdates` and `WebhookEvent->object` changed type. Flush such caches and drain queues holding them before upgrading, or fetch fresh copies from the API.
 
 ### Fixed
 
 - **`Subscription->startedAt` is nullable.** The API sends `null` before a subscription has started, which made hydration throw a `TypeError`.
-- **`metadata` is always sent as a JSON object.** An empty array, or one with keys `0`, `1`, …, such as metadata read back from a resource, was sent as a JSON array, which the API spec does not allow.
+- **A `metadata` array is always sent as a JSON object.** An empty array, or one with keys `0`, `1`, …, such as metadata read back from a resource, was sent as a JSON array, which the API spec does not allow. `null` is still sent as `null`.
 
 ## v0.1.0-alpha.43 - 2026-12-03
 

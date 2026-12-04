@@ -60,9 +60,10 @@ class Refund extends BaseResource
     /**
      * The `metadata` sent when the refund was created: an object of string
      * values, or `null` when none was sent (including refunds created before
-     * Vatly stored refund metadata, and older responses without the key).
+     * Vatly stored refund metadata, and older responses without the key). PHP
+     * turns a numeric key such as `"0"` into an integer key.
      *
-     * @var array<string, string>|null
+     * @var array<array-key, string>|null
      * @example ["ticketId" => "SUPPORT-12345"]
      */
     public ?array $metadata = null;

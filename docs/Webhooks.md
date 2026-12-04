@@ -203,7 +203,7 @@ Webhooks are refused until a secret is configured: `Webhook::parse()` throws `Va
 
 ### Typed event DTOs
 
-`Webhook::parse()` returns the raw, generic [`WebhookPayload`](../src/API/Webhooks/WebhookPayload.php). For consumers that prefer a strongly-typed, per-event object, this package also owns event DTOs with `readonly` properties under [`Vatly\API\Webhooks\Events`](../src/API/Webhooks/Events). Read-only is shallow: you cannot reassign a property, but an array, collection or API resource it holds can still be changed. Each DTO:
+`Webhook::parse()` returns the raw, generic [`WebhookPayload`](../src/API/Webhooks/WebhookPayload.php). For consumers that prefer a strongly-typed, per-event object, this package also owns event DTOs with `readonly` properties under [`Vatly\API\Webhooks\Events`](../src/API/Webhooks/Events). Read-only is shallow: you cannot reassign a property or change an array it holds, but an object it holds, such as a collection or API resource, can still be changed. Each DTO:
 
 - exposes a `VATLY_EVENT_NAME` constant (a [`WebhookEventName`](../src/API/Types/WebhookEventName.php) value) for matching;
 - carries `from*()` factory methods — `fromApiOrder()`, `fromApiRefund()`, `fromApiChargeback()`, `fromApiSubscription()` to build from an enriched API resource, and/or `fromWebhook(WebhookReceived $webhook)` to build from the raw payload;

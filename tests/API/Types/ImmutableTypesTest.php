@@ -15,6 +15,8 @@ use Vatly\API\Types\Mandate;
 use Vatly\API\Types\Money;
 use Vatly\API\Types\OrderLineData;
 use Vatly\API\Types\OrderLineRelatedResources;
+use Vatly\API\Types\PendingOneOffProductUpdate;
+use Vatly\API\Types\PendingSubscriptionPlanUpdate;
 use Vatly\API\Types\PortalSession;
 use Vatly\API\Types\ScheduledSubscriptionUpdate;
 use Vatly\API\Types\TaxSummaryCollection;
@@ -83,6 +85,7 @@ class ImmutableTypesTest extends TestCase
             TaxSummaryCollection::class, TaxSummaryItem::class, TaxSummaryRate::class,
             OrderLineData::class, OrderLineRelatedResources::class, PortalSession::class,
             ScheduledSubscriptionUpdate::class, WebhookPayload::class,
+            PendingOneOffProductUpdate::class, PendingSubscriptionPlanUpdate::class,
         ];
 
         foreach (glob(__DIR__ . '/../../../src/API/Webhooks/Events/*.php') ?: [] as $file) {

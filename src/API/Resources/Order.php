@@ -77,9 +77,9 @@ class Order extends BaseResource
 
     /**
      * Your custom metadata: string values keyed by string, or `null` when none
-     * was set.
+     * was set. PHP turns a numeric key such as `"0"` into an integer key.
      *
-     * @var array<string, string>|null
+     * @var array<array-key, string>|null
      * @example ["order_id" => "123456"]
      */
     public ?array $metadata = null;
