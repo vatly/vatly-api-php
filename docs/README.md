@@ -235,7 +235,11 @@ try {
 From v1.0.0, this package follows [semantic versioning](https://semver.org): a minor or patch release does not break code that uses its public API. These are not part of that API:
 
 - Anything marked `@internal`, such as `ResourceFactory`, the webhook event constructors (build events with `WebhookEventFactory`), and `FakeIdempotencyKeyGenerator`.
-- Extending the SDK's classes. Subclassing them is not covered by semver; only these interfaces are meant to be implemented: `HttpClientInterface`, `HttpClientFactoryInterface` and `IdempotencyKeyGeneratorContract`.
+- Extending the SDK's classes. Subclassing them is not covered by semver; only these interfaces are meant to be implemented: `HttpClientInterface`, `DebuggableHttpClientInterface`, `HttpClientFactoryInterface` and `IdempotencyKeyGeneratorContract`. The SDK may add methods to its other interfaces, such as `WebhookEventInterface`, in a minor release.
+
+Resources only set the properties they declare. A field the API adds before the SDK types it is not set on the resource; read it from `getRawPayload()`, which returns the JSON exactly as the API sent it. When a later 1.x release types that field, it adds a property, and `getRawPayload()` stays the same.
+
+A webhook event the SDK doesn't type yet arrives as `UnsupportedWebhookReceived`, and a later 1.x release may give it its own class. To handle such an event, match on `WebhookEventInterface` and `getEventName()`, not on `UnsupportedWebhookReceived`; see [Webhooks](Webhooks.md#events-the-sdk-does-not-type-yet).
 
 ## Requirements
 

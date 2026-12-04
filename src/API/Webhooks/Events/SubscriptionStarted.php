@@ -7,7 +7,9 @@ namespace Vatly\API\Webhooks\Events;
 use Vatly\API\Resources\Subscription as ApiSubscription;
 use Vatly\API\Types\Mandate;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
 use Vatly\API\Webhooks\Concerns\ParsesWebhookMandate;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a subscription being started at Vatly.
@@ -19,8 +21,9 @@ use Vatly\API\Webhooks\Concerns\ParsesWebhookMandate;
  *
  * @immutable
  */
-class SubscriptionStarted
+class SubscriptionStarted implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
     use ParsesWebhookMandate;
 
     public const VATLY_EVENT_NAME = WebhookEventName::SUBSCRIPTION_STARTED;

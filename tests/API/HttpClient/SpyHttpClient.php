@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Vatly\Tests\API\HttpClient;
 
-use Vatly\API\Exceptions\DebuggingNotSupportedException;
 use Vatly\API\HttpClient\HttpClientInterface;
 
 class SpyHttpClient implements HttpClientInterface
@@ -186,26 +185,5 @@ class SpyHttpClient implements HttpClientInterface
         }
 
         return end($this->recordedSends)['allHeaders'];
-    }
-
-    public function supportsDebugging(): bool
-    {
-        return false;
-    }
-
-    /**
-     * @throws \Vatly\API\Exceptions\DebuggingNotSupportedException
-     */
-    public function enableDebugging(): void
-    {
-        throw DebuggingNotSupportedException::new();
-    }
-
-    /**
-     * @throws \Vatly\API\Exceptions\DebuggingNotSupportedException
-     */
-    public function disableDebugging(): void
-    {
-        throw DebuggingNotSupportedException::new();
     }
 }

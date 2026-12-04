@@ -22,7 +22,6 @@ use Vatly\API\VatlyApiClient;
 /**
  * @internal Hydrates resources from API responses; not covered by semver.
  */
-#[\AllowDynamicProperties]
 class ResourceFactory
 {
     /**
@@ -36,7 +35,16 @@ class ResourceFactory
      */
     public static function createResourceFromApiResult(object $apiResult, BaseResource $resource): BaseResource
     {
+        /** @var array<string, mixed> $rawPayload */
+        $rawPayload = (array) json_decode((string) json_encode($apiResult), true);
+        $resource->setRawPayload($rawPayload);
+
         foreach ($apiResult as $property => $value) {
+            // Fields the SDK doesn't declare are ignored here and stay readable through getRawPayload().
+            if (! property_exists($resource, (string) $property)) {
+                continue;
+            }
+
             switch ($property) {
                 case 'links':
                     try {

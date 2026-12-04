@@ -6,6 +6,8 @@ namespace Vatly\API\Webhooks\Events;
 
 use Vatly\API\Types\ScheduledSubscriptionUpdate;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a subscription change **scheduled** for the next billing
@@ -20,8 +22,10 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class SubscriptionUpdateScheduled
+class SubscriptionUpdateScheduled implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::SUBSCRIPTION_UPDATE_SCHEDULED;
 
     /**

@@ -149,17 +149,6 @@ class CurlHttpClient implements HttpClientInterface
     }
 
     /**
-     * Whether this http adapter provides a debugging mode. If debugging mode is enabled, the
-     * request will be included in the ApiException.
-     *
-     * @return false
-     */
-    public function supportsDebugging(): bool
-    {
-        return false;
-    }
-
-    /**
      * @param int $curlErrorNumber
      * @param string|float $executionTime
      * @return bool
@@ -228,15 +217,5 @@ class CurlHttpClient implements HttpClientInterface
         }
 
         return $result;
-    }
-
-    public function enableDebugging(): void
-    {
-        //
-    }
-
-    public function disableDebugging(): void
-    {
-        //
     }
 }

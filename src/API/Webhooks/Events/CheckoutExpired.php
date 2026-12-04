@@ -6,7 +6,9 @@ namespace Vatly\API\Webhooks\Events;
 
 use Vatly\API\Types\CheckoutStatus;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
 use Vatly\API\Webhooks\Concerns\NormalizesWebhookMetadata;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a hosted checkout that expired without completion at Vatly.
@@ -19,8 +21,9 @@ use Vatly\API\Webhooks\Concerns\NormalizesWebhookMetadata;
  *
  * @immutable
  */
-class CheckoutExpired
+class CheckoutExpired implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
     use NormalizesWebhookMetadata;
 
     public const VATLY_EVENT_NAME = WebhookEventName::CHECKOUT_EXPIRED;

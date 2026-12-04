@@ -44,6 +44,7 @@ use Vatly\API\Webhooks\Events\UnsupportedWebhookReceived;
 use Vatly\API\Webhooks\Events\WebhookReceived;
 use Vatly\API\Webhooks\Events\WebhookSetupReceived;
 use Vatly\API\Webhooks\WebhookEventFactory;
+use Vatly\API\Webhooks\WebhookEventInterface;
 use Vatly\API\Webhooks\WebhookPayload;
 use Vatly\Tests\BaseTestCase;
 
@@ -882,6 +883,54 @@ class WebhookEventFactoryTest extends BaseTestCase
         $this->assertInstanceOf(RefundCanceled::class, $event);
         $this->assertSame('refund_canceled_1', $event->refundId);
         $this->assertSame('canceled', $event->status);
+    }
+
+    public function test_every_event_exposes_its_name_and_the_webhook_as_sent(): void
+    {
+        $webhooks = [
+            $this->makeWebhook(
+                eventName: 'order.paid',
+                entityType: 'order',
+                entityId: 'ord_123',
+                object: $this->fatOrder([
+                    'id' => 'ord_123',
+                    'customerId' => 'cus_456',
+                    'status' => 'paid',
+                    'total' => ['currency' => 'EUR', 'value' => '12.10'],
+                    'subtotal' => ['currency' => 'EUR', 'value' => '10.00'],
+                    'taxRates' => [],
+                ]) + ['futureField' => ['x' => 1]],
+            ),
+            $this->makeWebhook(
+                eventName: 'checkout.paid',
+                entityType: 'checkout',
+                entityId: 'checkout_123',
+                object: ['customerId' => 'cus_456', 'orderId' => 'ord_789', 'status' => 'paid'],
+            ),
+            $this->makeWebhook(
+                eventName: 'refund.created',
+                entityType: 'refund',
+                entityId: 'refund_123',
+                object: ['resource' => 'refund', 'futureField' => 'x'],
+            ),
+        ];
+
+        foreach ($webhooks as $webhook) {
+            $event = $this->factory->createFromWebhook($webhook);
+
+            $this->assertInstanceOf(WebhookEventInterface::class, $event);
+            $this->assertSame($webhook->eventName, $event->getEventName());
+            $this->assertSame($webhook->toArray(), $event->getRawPayload());
+        }
+    }
+
+    public function test_every_event_class_implements_the_webhook_event_interface(): void
+    {
+        foreach (glob(__DIR__.'/../../src/API/Webhooks/Events/*.php') ?: [] as $file) {
+            $class = 'Vatly\\API\\Webhooks\\Events\\'.basename($file, '.php');
+
+            $this->assertTrue(is_subclass_of($class, WebhookEventInterface::class), $class);
+        }
     }
 
     public function test_it_creates_checkout_paid_event_from_webhook(): void

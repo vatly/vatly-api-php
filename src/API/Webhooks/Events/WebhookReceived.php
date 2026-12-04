@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Vatly\API\Webhooks\Events;
 
+use Vatly\API\Webhooks\WebhookEventInterface;
+
 /**
  * Event representing a raw webhook call received from Vatly.
  *
@@ -15,7 +17,7 @@ namespace Vatly\API\Webhooks\Events;
  *
  * @immutable
  */
-class WebhookReceived
+class WebhookReceived implements WebhookEventInterface
 {
     /**
      * @param array<string, mixed> $object
@@ -57,5 +59,20 @@ class WebhookReceived
     public function getCustomerId(): ?string
     {
         return $this->object['customerId'] ?? null;
+    }
+
+    public function getEventName(): string
+    {
+        return $this->eventName;
+    }
+
+    /**
+     * The webhook as Vatly sent it, with the resource under `object`.
+     *
+     * @return array<string, mixed>
+     */
+    public function getRawPayload(): array
+    {
+        return $this->toArray();
     }
 }

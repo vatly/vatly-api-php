@@ -8,6 +8,8 @@ use Vatly\API\Resources\Chargeback as ApiChargeback;
 use Vatly\API\Types\Money;
 use Vatly\API\Types\TaxSummaryCollection;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a chargeback being received against an order at Vatly.
@@ -27,8 +29,10 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class OrderChargebackReceived
+class OrderChargebackReceived implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::ORDER_CHARGEBACK_RECEIVED;
 
     /**

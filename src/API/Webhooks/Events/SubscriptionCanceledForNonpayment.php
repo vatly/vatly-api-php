@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Vatly\API\Types\CancellationReason;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a subscription being canceled because payment recovery for
@@ -20,8 +22,10 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class SubscriptionCanceledForNonpayment
+class SubscriptionCanceledForNonpayment implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::SUBSCRIPTION_CANCELED_FOR_NONPAYMENT;
 
     /**

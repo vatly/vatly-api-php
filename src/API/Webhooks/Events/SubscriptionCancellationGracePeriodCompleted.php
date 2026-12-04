@@ -7,6 +7,8 @@ namespace Vatly\API\Webhooks\Events;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a canceled subscription whose grace period has now run out.
@@ -27,8 +29,10 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class SubscriptionCancellationGracePeriodCompleted
+class SubscriptionCancellationGracePeriodCompleted implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::SUBSCRIPTION_CANCELLATION_GRACE_PERIOD_COMPLETED;
 
     /**

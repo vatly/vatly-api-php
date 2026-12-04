@@ -20,13 +20,18 @@ class LinksResourceFactory
         }
 
         foreach ($apiResult as $property => $value) {
+            // Links the SDK doesn't declare stay readable through the resource's getRawPayload().
+            if (! property_exists($resource, (string) $property)) {
+                continue;
+            }
+
             $link = is_array($value) ? (object) $value : $value;
 
             if (is_object($link) && isset($link->href) && is_string($link->href)) {
                 $resource->{$property} = new Link($link->href, is_string($link->type ?? null) ? $link->type : '');
-            } else {
-                // A link in a shape the SDK doesn't know is kept as sent, never rejected.
-                $resource->{$property} = $value;
+            } elseif ((new \ReflectionProperty($resource, (string) $property))->getType()?->allowsNull() ?? true) {
+                // A declared link in a shape the SDK doesn't know is read as absent, never rejected.
+                $resource->{$property} = null;
             }
         }
 

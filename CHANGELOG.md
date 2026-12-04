@@ -22,6 +22,31 @@ All notable changes to `vatly-api-php` will be documented in this file.
   // After
   $event->object['status'];
   ```
+- **Resources only set the properties they declare.** A field the SDK doesn't declare yet is no longer added to the resource as an untyped property; read it from the new `getRawPayload()`, which returns the JSON exactly as the API sent it. Links the SDK doesn't declare are likewise only in the raw payload.
+  ```php
+  // Before
+  $order->someNewField;
+  // After
+  $order->getRawPayload()['someNewField'] ?? null;
+  ```
+- **Webhook events implement `WebhookEventInterface`**, with `getEventName()` and `getRawPayload()` (the webhook as sent, with the resource under `object`). `WebhookEventFactory::createFromWebhook()` now declares that return type. To handle an event the SDK doesn't type yet, match on the interface and its name instead of on `UnsupportedWebhookReceived`, which a later release may replace with a dedicated class:
+  ```php
+  // Before
+  if ($event instanceof UnsupportedWebhookReceived && $event->eventName === 'refund.created') {
+      $refund = $event->object;
+  }
+  // After
+  if ($event instanceof WebhookEventInterface && $event->getEventName() === 'refund.created') {
+      $refund = $event->getRawPayload()['object'];
+  }
+  ```
+- **Debugging moved out of `HttpClientInterface`.** A custom HTTP client implements `send()` and `versionString()` only; to support `enableDebugging()`, it also implements the new `DebuggableHttpClientInterface`. `supportsDebugging()` is gone: implementing that interface is the signal. The built-in cURL client has no debugging mode, as before.
+  ```php
+  // Before
+  class MyClient implements HttpClientInterface { /* ..., supportsDebugging(), enableDebugging(), disableDebugging() */ }
+  // After
+  class MyClient implements HttpClientInterface, DebuggableHttpClientInterface { /* ..., enableDebugging(), disableDebugging() */ }
+  ```
 - **Value objects and webhook event DTOs are read-only.** `Money`, `Address`, `Link`, `Mandate`, the tax summary types, `Discount`, `OrderLineData`, `OrderLineRelatedResources`, `PortalSession`, `ScheduledSubscriptionUpdate`, `WebhookPayload` and every webhook event now use `readonly` properties. Assigning to them throws an `Error`; build a new object instead. `Address` now takes its fields as (optional, named) constructor arguments. Read-only is shallow: you cannot change an array a DTO holds, but an object it holds, such as `WebhookPayload->object` or a refund event's `lines`, can still be changed.
 - **Clear cached or queued SDK objects when you deploy.** A resource, webhook event or value object serialized (for example by a cache or a queued job) with an earlier version can fail to unserialize, because `metadata`, `pendingUpdates` and `WebhookEvent->object` changed type. Flush such caches and drain queues holding them before upgrading, or fetch fresh copies from the API.
 

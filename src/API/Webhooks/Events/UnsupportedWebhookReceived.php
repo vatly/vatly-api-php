@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Vatly\API\Webhooks\Events;
 
+use Vatly\API\Webhooks\WebhookEventInterface;
+
 /**
  * Event representing an unsupported/unknown webhook event from Vatly.
  *
  * @immutable
  */
-class UnsupportedWebhookReceived
+class UnsupportedWebhookReceived implements WebhookEventInterface
 {
     /**
      * @param array<string, mixed> $object
@@ -40,5 +42,29 @@ class UnsupportedWebhookReceived
             createdAt: $webhook->createdAt,
             object: $webhook->object,
         );
+    }
+
+    public function getEventName(): string
+    {
+        return $this->eventName;
+    }
+
+    /**
+     * The webhook as Vatly sent it, with the resource under `object`.
+     *
+     * @return array<string, mixed>
+     */
+    public function getRawPayload(): array
+    {
+        return [
+            'id' => $this->id,
+            'resource' => $this->resource,
+            'eventName' => $this->eventName,
+            'entityType' => $this->entityType,
+            'entityId' => $this->entityId,
+            'testmode' => $this->testmode,
+            'createdAt' => $this->createdAt,
+            'object' => $this->object,
+        ];
     }
 }

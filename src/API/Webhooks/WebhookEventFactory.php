@@ -83,12 +83,13 @@ class WebhookEventFactory
      * Every event is built from the signed webhook payload — the money/tax
      * bearing ones by hydrating the api-php Resource from `$webhook->object`,
      * the rest straight from the envelope. No follow-up API call is made.
+     * Every event's getRawPayload() returns the webhook as Vatly sent it.
      *
      * @return SubscriptionStarted|SubscriptionBillingUpdated|SubscriptionResumed|SubscriptionUpdated|SubscriptionUpdateScheduled|SubscriptionCanceledImmediately|SubscriptionCanceledForNonpayment|SubscriptionCanceledWithGracePeriod|SubscriptionCancellationGracePeriodCompleted|OrderPaid|OrderCanceled|OrderChargebackReceived|OrderChargebackReversed|OrderPaymentFailed|CheckoutPaid|CheckoutFailed|CheckoutCanceled|CheckoutExpired|RefundCompleted|RefundFailed|RefundCanceled|OneOffProductUpdateSubmitted|OneOffProductUpdateApproved|OneOffProductUpdateRejected|OneOffProductArchived|OneOffProductUnarchived|SubscriptionPlanUpdateSubmitted|SubscriptionPlanUpdateApproved|SubscriptionPlanUpdateRejected|SubscriptionPlanArchived|SubscriptionPlanUnarchived|WebhookSetupReceived|UnsupportedWebhookReceived
      */
-    public function createFromWebhook(WebhookReceived $webhook): object
+    public function createFromWebhook(WebhookReceived $webhook): WebhookEventInterface
     {
-        return match ($webhook->eventName) {
+        $event = match ($webhook->eventName) {
             SubscriptionStarted::VATLY_EVENT_NAME => SubscriptionStarted::fromApiSubscription($this->hydrateSubscription($webhook)),
             SubscriptionBillingUpdated::VATLY_EVENT_NAME => SubscriptionBillingUpdated::fromApiSubscription($this->hydrateSubscription($webhook)),
             SubscriptionResumed::VATLY_EVENT_NAME => SubscriptionResumed::fromWebhook($webhook),
@@ -123,6 +124,12 @@ class WebhookEventFactory
             WebhookSetupReceived::VATLY_EVENT_NAME => WebhookSetupReceived::fromWebhook($webhook),
             default => UnsupportedWebhookReceived::fromWebhook($webhook),
         };
+
+        if (! $event instanceof UnsupportedWebhookReceived) {
+            $event->setRawPayloadFromWebhook($webhook);
+        }
+
+        return $event;
     }
 
     private function hydrateOrder(WebhookReceived $webhook): ApiOrder

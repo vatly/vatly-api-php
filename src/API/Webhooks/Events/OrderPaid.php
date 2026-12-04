@@ -10,7 +10,9 @@ use Vatly\API\Types\Money;
 use Vatly\API\Types\OrderLineData;
 use Vatly\API\Types\TaxSummaryCollection;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
 use Vatly\API\Webhooks\Concerns\NormalizesWebhookMetadata;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing an order being paid at Vatly.
@@ -23,8 +25,9 @@ use Vatly\API\Webhooks\Concerns\NormalizesWebhookMetadata;
  *
  * @immutable
  */
-class OrderPaid
+class OrderPaid implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
     use NormalizesWebhookMetadata;
 
     public const VATLY_EVENT_NAME = WebhookEventName::ORDER_PAID;
