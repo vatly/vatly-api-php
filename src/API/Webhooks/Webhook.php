@@ -61,6 +61,7 @@ class Webhook
             $decoded->testmode,
             $decoded->createdAt,
             $object,
+            (array) json_decode($payload, true),
         );
     }
 }

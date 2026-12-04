@@ -20,7 +20,7 @@ Below you'll find all properties for the Vatly Checkout resource.
 | `testmode` | `bool` | Whether this is a test checkout. |
 | `redirectUrlSuccess` | `string` | Success redirect URL. |
 | `redirectUrlCanceled` | `string` | Cancel redirect URL. |
-| `metadata` | `array` | Your custom metadata. |
+| `metadata` | `array \| null` | Your custom metadata, string values keyed by string. `null` when none was set. |
 | `locale` | `string \| null` | The language the hosted checkout is presented in (`en`, `de`, `fr`, `nl`, `es`, `it`, `pt`, `pl`, `cs`, `ca`, `da`, `el`, `fi`, `hu`, `is`, `lt`, `lv`, `nb`, `sk`, `sl`, `sv`, `tr`), echoed back as the folded language. `null` means none was specified and the checkout picks a language from the shopper's browser. |
 | `expiresAt` | `string \| null` | Expiration timestamp (ISO 8601). |
 | `createdAt` | `string` | Creation timestamp (ISO 8601). |

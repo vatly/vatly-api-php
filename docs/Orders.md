@@ -26,7 +26,7 @@ Below you'll find all properties for the Vatly Order resource.
 | `paymentMethod` | `string \| null` | The payment method used, for example `ideal` or `creditcard`. |
 | `invoiceNumber` | `string \| null` | The invoice number, assigned after payment. |
 | `testmode` | `bool` | Whether this is a test order. |
-| `metadata` | `array` | Your custom metadata. |
+| `metadata` | `array \| null` | Your custom metadata, string values keyed by string. `null` when none was set. |
 | `createdAt` | `string` | Creation timestamp (ISO 8601). |
 | `links` | `OrderLinks` | Links to this order, the customer (`null` for orders with no associated customer) and the customer invoice. The `customerInvoice` URL is signed and expires after 72 hours (the customer then sees a page to request a new link). |
 

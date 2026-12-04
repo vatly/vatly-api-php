@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Vatly\Tests\API;
 
 use Vatly\API\Exceptions\ApiException;
+use Vatly\API\Exceptions\HttpAdapterDoesNotSupportDebuggingException;
 use Vatly\API\HttpClient\CurlHttpClient;
+use Vatly\API\HttpClient\DebuggableHttpClientInterface;
+use Vatly\API\HttpClient\HttpClientFactoryInterface;
+use Vatly\API\HttpClient\HttpClientInterface;
 use Vatly\API\VatlyApiClient;
 use Vatly\Tests\BaseTestCase;
 
@@ -118,5 +122,49 @@ class VatlyApiClientTest extends BaseTestCase
         $this->expectExceptionMessageMatches('/Protocol .*http.* not supported|disabled/i');
 
         (new CurlHttpClient)->send('GET', 'http://api.vatly.com/v1/orders', [], null);
+    }
+
+    /** @test */
+    public function debuggingIsOnlyAvailableOnAClientThatImplementsTheDebuggingInterface(): void
+    {
+        $debuggable = new class() implements HttpClientInterface, DebuggableHttpClientInterface {
+            public bool $debugging = false;
+
+            public function send(string $httpMethod, string $url, array $headers, ?string $httpBody): ?object
+            {
+                return null;
+            }
+
+            public function versionString(): string
+            {
+                return 'test/1.0';
+            }
+
+            public function enableDebugging(): void
+            {
+                $this->debugging = true;
+            }
+
+            public function disableDebugging(): void
+            {
+                $this->debugging = false;
+            }
+        };
+        $factory = new class($debuggable) implements HttpClientFactoryInterface {
+            public function __construct(private HttpClientInterface $client)
+            {
+            }
+
+            public function make(): HttpClientInterface
+            {
+                return $this->client;
+            }
+        };
+
+        (new VatlyApiClient($factory))->enableDebugging();
+        $this->assertTrue($debuggable->debugging);
+
+        $this->expectException(HttpAdapterDoesNotSupportDebuggingException::class);
+        (new VatlyApiClient)->enableDebugging();
     }
 }

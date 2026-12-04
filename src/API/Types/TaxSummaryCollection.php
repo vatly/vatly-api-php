@@ -7,13 +7,14 @@ class TaxSummaryCollection
     /**
      * @var TaxSummaryItem[]
      */
-    public array $items = [];
+    public readonly array $items;
 
     public function __construct(array $items)
     {
-        foreach ($items as $item) {
-            $this->items[] = TaxSummaryItem::createResourceFromApiResult($item);
-        }
+        $this->items = array_values(array_map(
+            static fn ($item) => TaxSummaryItem::createResourceFromApiResult($item),
+            $items,
+        ));
     }
 
     public static function createResourceFromApiResult(array $value): TaxSummaryCollection

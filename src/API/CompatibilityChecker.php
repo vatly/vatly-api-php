@@ -14,7 +14,7 @@ class CompatibilityChecker
     /**
      * @var string
      */
-    public const MIN_PHP_VERSION = "8.0";
+    public const MIN_PHP_VERSION = "8.1";
 
     /**
      * Required PHP extensions, mapped to the {@see IncompatiblePlatformException}

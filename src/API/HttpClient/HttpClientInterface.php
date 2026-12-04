@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Vatly\API\HttpClient;
 
+/**
+ * Sends requests to the Vatly API. Implement it to use your own HTTP client;
+ * implement {@see DebuggableHttpClientInterface} as well if it has a debugging mode.
+ */
 interface HttpClientInterface
 {
     public function send(
@@ -20,14 +24,4 @@ interface HttpClientInterface
      * @return string
      */
     public function versionString(): string;
-
-    /**
-     * Whether this http client provides a debugging mode. If debugging mode is enabled, the
-     * request will be included in the ApiException.
-     *
-     * @return bool
-     */
-    public function supportsDebugging(): bool;
-    public function enableDebugging(): void;
-    public function disableDebugging(): void;
 }

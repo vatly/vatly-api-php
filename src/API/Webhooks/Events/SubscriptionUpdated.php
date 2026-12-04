@@ -7,6 +7,8 @@ namespace Vatly\API\Webhooks\Events;
 use Vatly\API\Resources\Subscription as ApiSubscription;
 use Vatly\API\Types\Money;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a subscription that changed **immediately** at Vatly — a
@@ -20,27 +22,29 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class SubscriptionUpdated
+class SubscriptionUpdated implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::SUBSCRIPTION_UPDATED;
 
     /**
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $subscriptionId,
-        public string $planId,
-        public string $name,
-        public string $description,
+        public readonly string $customerId,
+        public readonly string $subscriptionId,
+        public readonly string $planId,
+        public readonly string $name,
+        public readonly string $description,
         /**
          * Recurring price per billing cycle before taxes, after the change.
          */
-        public Money $basePrice,
-        public int $quantity,
-        public string $interval,
-        public int $intervalCount,
-        public bool $testmode,
+        public readonly Money $basePrice,
+        public readonly int $quantity,
+        public readonly string $interval,
+        public readonly int $intervalCount,
+        public readonly bool $testmode,
     ) {
         //
     }
@@ -69,7 +73,7 @@ class SubscriptionUpdated
      */
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'],
             subscriptionId: $webhook->entityId,
             planId: $webhook->object['subscriptionPlanId'],
@@ -80,6 +84,6 @@ class SubscriptionUpdated
             interval: $webhook->object['interval'],
             intervalCount: (int) $webhook->object['intervalCount'],
             testmode: $webhook->testmode,
-        );
+        ), $webhook);
     }
 }

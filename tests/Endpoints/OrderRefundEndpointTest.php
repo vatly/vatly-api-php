@@ -253,6 +253,40 @@ class OrderRefundEndpointTest extends BaseEndpointTest
         $this->assertNull($refund->metadata);
     }
 
+    /**
+     * @test
+     * @dataProvider metadataReadBackProvider
+     */
+    public function it_sends_metadata_read_from_a_resource_back_as_a_json_object(object $metadata, string $expectedBody): void
+    {
+        $this->httpClient->setSendReturnObjectFromArray([
+            'id' => 'refund_dummy_id',
+            'resource' => 'refund',
+            'metadata' => $metadata,
+        ]);
+        $refund = $this->client->orderRefunds->createFullRefundForOrderId('order_meta');
+
+        $this->client->orderRefunds->createFullRefundForOrderId('order_meta', ['metadata' => $refund->metadata]);
+
+        $this->assertWasSent(
+            VatlyApiClient::HTTP_POST,
+            self::API_ENDPOINT_URL.'/orders/order_meta/refunds/full',
+            [],
+            $expectedBody
+        );
+    }
+
+    /**
+     * @return array<string, array{0: object, 1: string}>
+     */
+    public static function metadataReadBackProvider(): array
+    {
+        return [
+            'empty' => [new \stdClass(), '{"metadata":{}}'],
+            'numeric keys' => [(object) ['0' => 'a', '1' => 'b'], '{"metadata":{"0":"a","1":"b"}}'],
+        ];
+    }
+
     /** @test */
     public function a_full_refund_does_not_change_the_path_of_later_calls(): void
     {

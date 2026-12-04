@@ -5,6 +5,7 @@ namespace Vatly\API\Resources;
 use Vatly\API\Exceptions\ApiException;
 use Vatly\API\Resources\Links\OneOffProductLinks;
 use Vatly\API\Types\Money;
+use Vatly\API\Types\PendingOneOffProductUpdate;
 
 class OneOffProduct extends BaseResource
 {
@@ -52,12 +53,10 @@ class OneOffProduct extends BaseResource
 
     /**
      * The changes that will take effect once a submitted update is approved, or
-     * `null` when there is no pending update. Only the fields that differ from
-     * the live product are present.
-     *
-     * @var \stdClass|null
+     * `null` when there is no pending update. A field that is not changing is
+     * `null`.
      */
-    public $pendingUpdates = null;
+    public ?PendingOneOffProductUpdate $pendingUpdates = null;
 
     /**
      * Lifecycle of a pending update, or `null` when there is none.

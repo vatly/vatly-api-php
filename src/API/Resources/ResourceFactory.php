@@ -13,6 +13,8 @@ use Vatly\API\Types\Discount;
 use Vatly\API\Types\Mandate;
 use Vatly\API\Types\Money;
 use Vatly\API\Types\OrderLineRelatedResources;
+use Vatly\API\Types\PendingOneOffProductUpdate;
+use Vatly\API\Types\PendingSubscriptionPlanUpdate;
 use Vatly\API\Types\ScheduledSubscriptionUpdate;
 use Vatly\API\Types\TaxSummaryCollection;
 use Vatly\API\VatlyApiClient;
@@ -20,7 +22,6 @@ use Vatly\API\VatlyApiClient;
 /**
  * @internal Hydrates resources from API responses; not covered by semver.
  */
-#[\AllowDynamicProperties]
 class ResourceFactory
 {
     /**
@@ -34,7 +35,16 @@ class ResourceFactory
      */
     public static function createResourceFromApiResult(object $apiResult, BaseResource $resource): BaseResource
     {
+        /** @var array<string, mixed> $rawPayload */
+        $rawPayload = (array) json_decode((string) json_encode($apiResult, JSON_PRESERVE_ZERO_FRACTION), true);
+        $resource->setRawPayload($rawPayload);
+
         foreach ($apiResult as $property => $value) {
+            // Fields the SDK doesn't declare are ignored here and stay readable through getRawPayload().
+            if (! property_exists($resource, (string) $property)) {
+                continue;
+            }
+
             switch ($property) {
                 case 'links':
                     try {
@@ -95,6 +105,27 @@ class ResourceFactory
 
                 case 'discounts':
                     $resource->{$property} = Discount::createListFromApiResult($value);
+
+                    break;
+
+                case 'metadata':
+                case 'object':
+                    $resource->{$property} = null === $value
+                        ? null
+                        : json_decode((string) json_encode($value, JSON_PRESERVE_ZERO_FRACTION), true);
+
+                    break;
+
+                case 'pendingUpdates':
+                    if (null === $value) {
+                        $resource->{$property} = null;
+                    } elseif ($resource instanceof SubscriptionPlan) {
+                        $resource->{$property} = PendingSubscriptionPlanUpdate::createResourceFromApiResult($value);
+                    } elseif ($resource instanceof OneOffProduct) {
+                        $resource->{$property} = PendingOneOffProductUpdate::createResourceFromApiResult($value);
+                    } else {
+                        $resource->{$property} = $value;
+                    }
 
                     break;
 

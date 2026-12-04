@@ -20,6 +20,7 @@ use Vatly\API\Endpoints\WebhookEndpointEndpoint;
 use Vatly\API\Endpoints\WebhookEventEndpoint;
 use Vatly\API\Exceptions\ApiException;
 use Vatly\API\Exceptions\HttpAdapterDoesNotSupportDebuggingException;
+use Vatly\API\HttpClient\DebuggableHttpClientInterface;
 use Vatly\API\HttpClient\DefaultHttpClientFactory;
 use Vatly\API\HttpClient\HttpClientFactoryInterface;
 use Vatly\API\HttpClient\HttpClientInterface;
@@ -279,10 +280,7 @@ class VatlyApiClient
      */
     public function enableDebugging(): void
     {
-        if (
-            ! method_exists($this->httpClient, 'supportsDebugging')
-            || ! $this->httpClient->supportsDebugging()
-        ) {
+        if (! $this->httpClient instanceof DebuggableHttpClientInterface) {
             throw new HttpAdapterDoesNotSupportDebuggingException(
                 "Debugging is not supported by " . get_class($this->httpClient) . "."
             );
@@ -299,10 +297,7 @@ class VatlyApiClient
      */
     public function disableDebugging(): void
     {
-        if (
-            ! method_exists($this->httpClient, 'supportsDebugging')
-            || ! $this->httpClient->supportsDebugging()
-        ) {
+        if (! $this->httpClient instanceof DebuggableHttpClientInterface) {
             throw new HttpAdapterDoesNotSupportDebuggingException(
                 "Debugging is not supported by " . get_class($this->httpClient) . "."
             );

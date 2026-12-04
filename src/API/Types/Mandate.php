@@ -10,7 +10,7 @@ class Mandate
      *
      * @example card
      */
-    public string $method;
+    public readonly string $method;
 
     /**
      * Customer-facing masked identifier for the payment method on file,
@@ -20,7 +20,7 @@ class Mandate
      *
      * @example 4242
      */
-    public ?string $maskedIdentifier;
+    public readonly ?string $maskedIdentifier;
 
     public function __construct(string $method, ?string $maskedIdentifier)
     {

@@ -7,12 +7,12 @@ class Money
     /**
      * @example "EUR"
      */
-    public string $currency;
+    public readonly string $currency;
 
     /**
      * @example "100.00"
      */
-    public string $value;
+    public readonly string $value;
 
     public function __construct(string $currency, string $value)
     {

@@ -43,7 +43,9 @@ use Vatly\API\Webhooks\Events\SubscriptionUpdateScheduled;
 use Vatly\API\Webhooks\Events\UnsupportedWebhookReceived;
 use Vatly\API\Webhooks\Events\WebhookReceived;
 use Vatly\API\Webhooks\Events\WebhookSetupReceived;
+use Vatly\API\Webhooks\Webhook;
 use Vatly\API\Webhooks\WebhookEventFactory;
+use Vatly\API\Webhooks\WebhookEventInterface;
 use Vatly\API\Webhooks\WebhookPayload;
 use Vatly\Tests\BaseTestCase;
 
@@ -884,6 +886,147 @@ class WebhookEventFactoryTest extends BaseTestCase
         $this->assertSame('canceled', $event->status);
     }
 
+    public function test_every_event_exposes_its_name_and_the_webhook_as_sent(): void
+    {
+        $webhooks = [
+            $this->makeWebhook(
+                eventName: 'order.paid',
+                entityType: 'order',
+                entityId: 'ord_123',
+                object: $this->fatOrder([
+                    'id' => 'ord_123',
+                    'customerId' => 'cus_456',
+                    'status' => 'paid',
+                    'total' => ['currency' => 'EUR', 'value' => '12.10'],
+                    'subtotal' => ['currency' => 'EUR', 'value' => '10.00'],
+                    'taxRates' => [],
+                ]) + ['futureField' => ['x' => 1]],
+            ),
+            $this->makeWebhook(
+                eventName: 'checkout.paid',
+                entityType: 'checkout',
+                entityId: 'checkout_123',
+                object: ['customerId' => 'cus_456', 'orderId' => 'ord_789', 'status' => 'paid'],
+            ),
+            $this->makeWebhook(
+                eventName: 'refund.created',
+                entityType: 'refund',
+                entityId: 'refund_123',
+                object: ['resource' => 'refund', 'futureField' => 'x'],
+            ),
+        ];
+
+        foreach ($webhooks as $webhook) {
+            $event = $this->factory->createFromWebhook($webhook);
+
+            $this->assertInstanceOf(WebhookEventInterface::class, $event);
+            $this->assertSame($webhook->eventName, $event->getEventName());
+            $this->assertSame($webhook->toArray(), $event->getRawPayload());
+        }
+    }
+
+    /**
+     * @dataProvider signedEnvelopeProvider
+     * @param array<string, mixed> $object
+     */
+    public function test_the_raw_payload_is_the_signed_webhook_including_fields_the_sdk_does_not_declare(string $eventName, string $entityType, array $object): void
+    {
+        $body = (string) json_encode([
+            'id' => 'webhook_event_123',
+            'resource' => 'webhook_event',
+            'eventName' => $eventName,
+            'entityType' => $entityType,
+            'entityId' => $object['id'],
+            'reason' => 'renewed',
+            'object' => $object,
+            'createdAt' => '2024-01-15T10:00:00Z',
+            'testmode' => false,
+            'links' => ['self' => ['href' => 'https://api.vatly.com/v1/webhook-events/webhook_event_123', 'type' => 'application/hal+json']],
+        ]);
+        $timestamp = time();
+        $signature = "t={$timestamp},v1=".hash_hmac('sha256', $timestamp.'.'.$body, 'secret');
+
+        $webhook = $this->factory->fromPayload(Webhook::parse($body, $signature, 'secret'));
+
+        $this->assertSame(json_decode($body, true), $this->factory->createFromWebhook($webhook)->getRawPayload());
+    }
+
+    /**
+     * One event built from a hydrated resource, one built straight from the
+     * webhook, and one the SDK has no class for.
+     *
+     * @return array<string, array{0: string, 1: string, 2: array<string, mixed>}>
+     */
+    public function signedEnvelopeProvider(): array
+    {
+        return [
+            'subscription.updated' => ['subscription.updated', 'subscription', $this->fatSubscription(['id' => 'sub_123', 'customerId' => 'cus_456', 'subscriptionPlanId' => 'plan_123', 'name' => 'Pro Plan', 'quantity' => 1, 'basePrice' => ['value' => '9.99', 'currency' => 'EUR'], 'interval' => 'month', 'mandate' => null])],
+            'checkout.paid' => ['checkout.paid', 'checkout', ['id' => 'checkout_123', 'customerId' => 'cus_456', 'status' => 'paid']],
+            'unsupported' => ['refund.created', 'refund', ['id' => 'refund_123', 'resource' => 'refund']],
+        ];
+    }
+
+    public function test_a_resource_hydrated_from_a_signed_webhook_keeps_its_raw_object(): void
+    {
+        $object = [
+            'id' => 'subscription_plan_123',
+            'resource' => 'subscription_plan',
+            'testmode' => false,
+            'name' => 'Pro',
+            'description' => 'Billed monthly',
+            'basePrice' => ['value' => '9.00', 'currency' => 'EUR'],
+            'taxBehavior' => 'inclusive',
+            'interval' => 'month',
+            'intervalCount' => 1,
+            'productType' => 'saas',
+            'status' => 'active',
+            'archivedAt' => null,
+            'pendingUpdates' => null,
+            'updateStatus' => null,
+            'createdAt' => '2024-01-15T10:30:00Z',
+            'futureRatio' => 21.0,
+        ];
+        $body = (string) json_encode([
+            'id' => 'webhook_event_123',
+            'resource' => 'webhook_event',
+            'eventName' => 'subscription_plan.update_approved',
+            'entityType' => 'subscription_plan',
+            'entityId' => 'subscription_plan_123',
+            'object' => $object,
+            'createdAt' => '2024-01-15T10:00:00Z',
+            'testmode' => false,
+        ], JSON_PRESERVE_ZERO_FRACTION);
+        $timestamp = time();
+        $signature = "t={$timestamp},v1=".hash_hmac('sha256', $timestamp.'.'.$body, 'secret');
+
+        $event = $this->factory->createFromWebhook($this->factory->fromPayload(Webhook::parse($body, $signature, 'secret')));
+
+        $this->assertInstanceOf(SubscriptionPlanUpdateApproved::class, $event);
+        $this->assertSame($object, $event->subscriptionPlan->getRawPayload());
+    }
+
+    public function test_an_event_built_directly_from_a_webhook_has_its_raw_payload(): void
+    {
+        $webhook = $this->makeWebhook(
+            eventName: 'checkout.paid',
+            entityType: 'checkout',
+            entityId: 'checkout_123',
+            object: ['customerId' => 'cus_456', 'status' => 'paid'],
+        );
+
+        $this->assertSame($webhook->toArray(), CheckoutPaid::fromWebhook($webhook)->getRawPayload());
+        $this->assertSame($webhook->toArray(), UnsupportedWebhookReceived::fromWebhook($webhook)->getRawPayload());
+    }
+
+    public function test_every_event_class_implements_the_webhook_event_interface(): void
+    {
+        foreach (glob(__DIR__.'/../../src/API/Webhooks/Events/*.php') ?: [] as $file) {
+            $class = 'Vatly\\API\\Webhooks\\Events\\'.basename($file, '.php');
+
+            $this->assertTrue(is_subclass_of($class, WebhookEventInterface::class), $class);
+        }
+    }
+
     public function test_it_creates_checkout_paid_event_from_webhook(): void
     {
         $webhook = $this->makeWebhook(
@@ -1048,7 +1191,10 @@ class WebhookEventFactoryTest extends BaseTestCase
         $this->assertSame('exclusive', $event->oneOffProduct->taxBehavior);
         $this->assertSame('299.00', $event->oneOffProduct->basePrice->value);
         $this->assertSame('pending', $event->oneOffProduct->updateStatus);
+        $this->assertInstanceOf(\Vatly\API\Types\PendingOneOffProductUpdate::class, $event->oneOffProduct->pendingUpdates);
+        $this->assertInstanceOf(\Vatly\API\Types\Money::class, $event->oneOffProduct->pendingUpdates->basePrice);
         $this->assertSame('349.00', $event->oneOffProduct->pendingUpdates->basePrice->value);
+        $this->assertNull($event->oneOffProduct->pendingUpdates->name);
         // Spy records nothing: hydration is in-memory, no follow-up API GET.
         $this->assertSame(0, $this->httpClient->countRecordedSends());
     }

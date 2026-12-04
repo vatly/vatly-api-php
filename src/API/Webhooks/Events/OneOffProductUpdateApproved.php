@@ -6,6 +6,8 @@ namespace Vatly\API\Webhooks\Events;
 
 use Vatly\API\Resources\OneOffProduct as ApiOneOffProduct;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a submitted one-off product update being **approved** and applied. The live
@@ -18,17 +20,19 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class OneOffProductUpdateApproved
+class OneOffProductUpdateApproved implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::ONE_OFF_PRODUCT_UPDATE_APPROVED;
 
     /**
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $oneOffProductId,
-        public bool $testmode,
-        public ApiOneOffProduct $oneOffProduct,
+        public readonly string $oneOffProductId,
+        public readonly bool $testmode,
+        public readonly ApiOneOffProduct $oneOffProduct,
     ) {
         //
     }

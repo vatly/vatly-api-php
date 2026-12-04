@@ -4,6 +4,57 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+### Upgrading
+
+- **PHP 8.1 or later is required.** PHP 8.0 is no longer supported; CI now covers 8.1 to 8.5.
+- **`metadata` is an array on every resource**: `Checkout`, `Customer`, `Order` and `Refund` return `array<array-key, string>|null` (PHP turns a numeric key such as `"0"` into an integer key), the same as the webhook events already did. It was a `stdClass`.
+  ```php
+  // Before
+  $refund->metadata->ticketId;
+  // After
+  $refund->metadata['ticketId'];
+  ```
+- **`pendingUpdates` is typed**: `OneOffProduct->pendingUpdates` is a `PendingOneOffProductUpdate` and `SubscriptionPlan->pendingUpdates` a `PendingSubscriptionPlanUpdate`, instead of a `stdClass`. Reading fields works as before (`$plan->pendingUpdates->interval`, `->basePrice->value`); a field that is not changing is `null` instead of missing. `isset()` still works; replace `property_exists()` checks with `isset()` or `!== null`. Iterating or serializing the object now yields every field, with `null` for the unchanged ones, so filter out `null` values if you only want the changes.
+- **`WebhookEvent->object` is an array**, the decoded JSON, matching `WebhookReceived::$object`. It was a `stdClass`.
+  ```php
+  // Before
+  $event->object->status;
+  // After
+  $event->object['status'];
+  ```
+- **Resources only set the properties they declare.** A field the SDK doesn't declare yet is no longer added to the resource as an untyped property; read it from the new `getRawPayload()`, which returns the JSON exactly as the API sent it. Links the SDK doesn't declare are likewise only in the raw payload.
+  ```php
+  // Before
+  $order->someNewField;
+  // After
+  $order->getRawPayload()['someNewField'] ?? null;
+  ```
+- **Webhook events implement `WebhookEventInterface`**, with `getEventName()` and `getRawPayload()` (the webhook as sent, with the resource under `object`). `WebhookEventFactory::createFromWebhook()` now declares that return type. To handle an event the SDK doesn't type yet, match on the interface and its name instead of on `UnsupportedWebhookReceived`, which a later release may replace with a dedicated class:
+  ```php
+  // Before
+  if ($event instanceof UnsupportedWebhookReceived && $event->eventName === 'refund.created') {
+      $refund = $event->object;
+  }
+  // After
+  if ($event instanceof WebhookEventInterface && $event->getEventName() === 'refund.created') {
+      $refund = $event->getRawPayload()['object'];
+  }
+  ```
+- **Debugging moved out of `HttpClientInterface`.** A custom HTTP client implements `send()` and `versionString()` only; to support `enableDebugging()`, it also implements the new `DebuggableHttpClientInterface`. `supportsDebugging()` is gone: implementing that interface is the signal. The built-in cURL client has no debugging mode, as before.
+  ```php
+  // Before
+  class MyClient implements HttpClientInterface { /* ..., supportsDebugging(), enableDebugging(), disableDebugging() */ }
+  // After
+  class MyClient implements HttpClientInterface, DebuggableHttpClientInterface { /* ..., enableDebugging(), disableDebugging() */ }
+  ```
+- **Value objects and webhook event DTOs are read-only.** `Money`, `Address`, `Link`, `Mandate`, the tax summary types, `Discount`, `OrderLineData`, `OrderLineRelatedResources`, `PortalSession`, `ScheduledSubscriptionUpdate`, `WebhookPayload` and every webhook event now use `readonly` properties. Assigning to them throws an `Error`; build a new object instead. `Address` now takes its fields as (optional, named) constructor arguments. Read-only is shallow: you cannot change an array a DTO holds, but an object it holds, such as `WebhookPayload->object` or a refund event's `lines`, can still be changed.
+- **Clear cached or queued SDK objects when you deploy.** A resource, webhook event or value object serialized (for example by a cache or a queued job) with an earlier version can fail to unserialize, because `metadata`, `pendingUpdates` and `WebhookEvent->object` changed type. Flush such caches and drain queues holding them before upgrading, or fetch fresh copies from the API.
+
+### Fixed
+
+- **`Subscription->startedAt` is nullable.** The API sends `null` before a subscription has started, which made hydration throw a `TypeError`.
+- **A `metadata` array is always sent as a JSON object.** An empty array, or one with keys `0`, `1`, …, such as metadata read back from a resource, was sent as a JSON array, which the API spec does not allow. `null` is still sent as `null`.
+
 ## v0.1.0-alpha.43 - 2026-12-03
 
 ### Added

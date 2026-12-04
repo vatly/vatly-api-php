@@ -6,7 +6,9 @@ namespace Vatly\API\Webhooks\Events;
 
 use Vatly\API\Types\CheckoutStatus;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
 use Vatly\API\Webhooks\Concerns\NormalizesWebhookMetadata;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a hosted checkout canceled by the customer at Vatly.
@@ -19,8 +21,9 @@ use Vatly\API\Webhooks\Concerns\NormalizesWebhookMetadata;
  *
  * @immutable
  */
-class CheckoutCanceled
+class CheckoutCanceled implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
     use NormalizesWebhookMetadata;
 
     public const VATLY_EVENT_NAME = WebhookEventName::CHECKOUT_CANCELED;
@@ -30,25 +33,25 @@ class CheckoutCanceled
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $checkoutId,
-        public ?string $customerId,
-        public ?string $orderId,
-        public string $status,
-        public bool $testmode,
-        public ?array $metadata = null,
+        public readonly string $checkoutId,
+        public readonly ?string $customerId,
+        public readonly ?string $orderId,
+        public readonly string $status,
+        public readonly bool $testmode,
+        public readonly ?array $metadata = null,
     ) {
         //
     }
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             checkoutId: $webhook->entityId,
             customerId: $webhook->object['customerId'] ?? null,
             orderId: $webhook->object['orderId'] ?? null,
             status: $webhook->object['status'] ?? CheckoutStatus::STATUS_CANCELED,
             testmode: $webhook->testmode,
             metadata: self::normalizeMetadata($webhook->object['metadata'] ?? null),
-        );
+        ), $webhook);
     }
 }

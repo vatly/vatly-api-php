@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Vatly\API\Webhooks\Events;
 
+use Vatly\API\Webhooks\WebhookEventInterface;
+
 /**
  * Event representing a raw webhook call received from Vatly.
  *
@@ -15,21 +17,22 @@ namespace Vatly\API\Webhooks\Events;
  *
  * @immutable
  */
-class WebhookReceived
+class WebhookReceived implements WebhookEventInterface
 {
     /**
      * @param array<string, mixed> $object
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $id,
-        public string $resource,
-        public string $eventName,
-        public string $entityType,
-        public string $entityId,
-        public bool $testmode,
-        public string $createdAt,
-        public array $object,
+        public readonly string $id,
+        public readonly string $resource,
+        public readonly string $eventName,
+        public readonly string $entityType,
+        public readonly string $entityId,
+        public readonly bool $testmode,
+        public readonly string $createdAt,
+        public readonly array $object,
+        private readonly array $rawPayload = [],
     ) {
         //
     }
@@ -57,5 +60,23 @@ class WebhookReceived
     public function getCustomerId(): ?string
     {
         return $this->object['customerId'] ?? null;
+    }
+
+    public function getEventName(): string
+    {
+        return $this->eventName;
+    }
+
+    /**
+     * The webhook as Vatly sent it, with the resource under `object`. Fields
+     * this class doesn't declare, such as `reason` or `links`, are only here.
+     * Rebuilt from the declared fields when the webhook did not come from
+     * {@see \Vatly\API\Webhooks\Webhook::parse()}.
+     *
+     * @return array<string, mixed>
+     */
+    public function getRawPayload(): array
+    {
+        return $this->rawPayload !== [] ? $this->rawPayload : $this->toArray();
     }
 }

@@ -7,7 +7,9 @@ namespace Vatly\API\Webhooks\Events;
 use Vatly\API\Resources\Subscription as ApiSubscription;
 use Vatly\API\Types\Mandate;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
 use Vatly\API\Webhooks\Concerns\ParsesWebhookMandate;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a subscription being started at Vatly.
@@ -19,8 +21,9 @@ use Vatly\API\Webhooks\Concerns\ParsesWebhookMandate;
  *
  * @immutable
  */
-class SubscriptionStarted
+class SubscriptionStarted implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
     use ParsesWebhookMandate;
 
     public const VATLY_EVENT_NAME = WebhookEventName::SUBSCRIPTION_STARTED;
@@ -31,13 +34,13 @@ class SubscriptionStarted
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $subscriptionId,
-        public string $planId,
-        public string $type,
-        public string $name,
-        public int $quantity,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $subscriptionId,
+        public readonly string $planId,
+        public readonly string $type,
+        public readonly string $name,
+        public readonly int $quantity,
+        public readonly bool $testmode,
         /**
          * Payment method on file at the time the webhook fires. `null` when
          * no mandate has bound yet — the API briefly returns `mandate: null`
@@ -47,7 +50,7 @@ class SubscriptionStarted
          * together inside the Mandate object so listeners can't accidentally
          * mix old + new values.
          */
-        public ?Mandate $mandate = null,
+        public readonly ?Mandate $mandate = null,
     ) {
         //
     }
@@ -77,7 +80,7 @@ class SubscriptionStarted
      */
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'],
             subscriptionId: $webhook->entityId,
             planId: $webhook->object['subscriptionPlanId'],
@@ -86,6 +89,6 @@ class SubscriptionStarted
             quantity: $webhook->object['quantity'],
             testmode: $webhook->testmode,
             mandate: self::mandateFromWebhookObject($webhook->object),
-        );
+        ), $webhook);
     }
 }

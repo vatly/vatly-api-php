@@ -119,11 +119,14 @@ class OrderPaymentFailedTest extends BaseTestCase
 
     public function test_it_normalizes_object_metadata(): void
     {
-        $order = $this->makeApiOrder();
-        $order->metadata = (object) ['dunning_attempt' => 1];
+        $order = \Vatly\API\Resources\ResourceFactory::createResourceFromApiResult(
+            (object) ['metadata' => json_decode('{"dunning_attempt":"1"}')],
+            $this->makeApiOrder(),
+        );
 
         $event = OrderPaymentFailed::fromApiOrder($order);
 
-        $this->assertSame(['dunning_attempt' => 1], $event->metadata);
+        $this->assertSame(['dunning_attempt' => '1'], $order->metadata);
+        $this->assertSame(['dunning_attempt' => '1'], $event->metadata);
     }
 }

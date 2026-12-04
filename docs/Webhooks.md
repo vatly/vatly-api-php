@@ -203,7 +203,7 @@ Webhooks are refused until a secret is configured: `Webhook::parse()` throws `Va
 
 ### Typed event DTOs
 
-`Webhook::parse()` returns the raw, generic [`WebhookPayload`](../src/API/Webhooks/WebhookPayload.php). For consumers that prefer a strongly-typed, per-event object, this package also owns immutable event DTOs under [`Vatly\API\Webhooks\Events`](../src/API/Webhooks/Events). Each DTO:
+`Webhook::parse()` returns the raw, generic [`WebhookPayload`](../src/API/Webhooks/WebhookPayload.php). For consumers that prefer a strongly-typed, per-event object, this package also owns event DTOs with `readonly` properties under [`Vatly\API\Webhooks\Events`](../src/API/Webhooks/Events). Read-only is shallow: you cannot reassign a property or change an array it holds, but an object it holds, such as a collection or API resource, can still be changed. Each DTO:
 
 - exposes a `VATLY_EVENT_NAME` constant (a [`WebhookEventName`](../src/API/Types/WebhookEventName.php) value) for matching;
 - carries `from*()` factory methods — `fromApiOrder()`, `fromApiRefund()`, `fromApiChargeback()`, `fromApiSubscription()` to build from an enriched API resource, and/or `fromWebhook(WebhookReceived $webhook)` to build from the raw payload;
@@ -230,6 +230,18 @@ $event->testmode;          // bool — test (true) vs live (false), mirrored fro
 Every business event (order/subscription/refund/chargeback/checkout) carries `testmode`, sourced from the enriched resource (`$resource->testmode`) or the webhook envelope (`$webhook->testmode`). Persist it alongside the record so test and live data stay segregated and the matching API key can be selected per record.
 
 These DTOs are the canonical, framework-agnostic event shapes that higher-level integrations (e.g. `vatly-fluent-php`) build on. The line-item DTO lives at [`Vatly\API\Types\OrderLineData`](../src/API/Types/OrderLineData.php); its `basePrice`/`total`/`subtotal` are `Money` too.
+
+### Events the SDK does not type yet
+
+Every event `WebhookEventFactory` returns implements `WebhookEventInterface`, with `getEventName()` and `getRawPayload()` (the webhook as Vatly sent it, with the resource under `object`). An event this version of the SDK has no class for arrives as `UnsupportedWebhookReceived`. Match it on the interface and its name, so your handler keeps running when a later release adds a class for it:
+
+```php
+use Vatly\API\Webhooks\WebhookEventInterface;
+
+if ($event instanceof WebhookEventInterface && $event->getEventName() === 'refund.created') {
+    $refund = $event->getRawPayload()['object'];
+}
+```
 
 The full set of incoming webhook payloads is also described in the [webhooks OpenAPI spec](https://docs.vatly.com/openapi.yaml) under the top-level `webhooks:` section — one entry per `WebhookEventName`, each referencing the `WebhookDelivery` envelope.
 

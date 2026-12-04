@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Vatly\API\Webhooks\Events;
 
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a `webhook.setup` verification call from Vatly.
@@ -20,8 +22,10 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class WebhookSetupReceived
+class WebhookSetupReceived implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::WEBHOOK_SETUP;
 
     /**
@@ -29,21 +33,21 @@ class WebhookSetupReceived
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $id,
-        public string $resource,
-        public string $eventName,
-        public string $entityType,
-        public string $entityId,
-        public bool $testmode,
-        public string $createdAt,
-        public array $object,
+        public readonly string $id,
+        public readonly string $resource,
+        public readonly string $eventName,
+        public readonly string $entityType,
+        public readonly string $entityId,
+        public readonly bool $testmode,
+        public readonly string $createdAt,
+        public readonly array $object,
     ) {
         //
     }
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             id: $webhook->id,
             resource: $webhook->resource,
             eventName: $webhook->eventName,
@@ -52,6 +56,6 @@ class WebhookSetupReceived
             testmode: $webhook->testmode,
             createdAt: $webhook->createdAt,
             object: $webhook->object,
-        );
+        ), $webhook);
     }
 }

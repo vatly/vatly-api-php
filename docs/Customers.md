@@ -15,7 +15,7 @@ Below you'll find all properties for the Vatly Customer resource.
 | `email` | `string` | Customer's email address. |
 | `name` | `string \| null` | Customer's name. |
 | `testmode` | `bool` | Whether this is a test customer. |
-| `metadata` | `array` | Your custom metadata. |
+| `metadata` | `array \| null` | Your custom metadata, string values keyed by string. `null` when none was set. |
 | `createdAt` | `string` | Creation timestamp (ISO 8601). |
 | `links` | `CustomerLinks` | Link to this customer. |
 

@@ -8,6 +8,8 @@ use Vatly\API\Resources\Chargeback as ApiChargeback;
 use Vatly\API\Types\Money;
 use Vatly\API\Types\TaxSummaryCollection;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a chargeback being received against an order at Vatly.
@@ -27,38 +29,40 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class OrderChargebackReceived
+class OrderChargebackReceived implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::ORDER_CHARGEBACK_RECEIVED;
 
     /**
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $orderId,
-        public string $chargebackId,
-        public string $originalOrderId,
-        public bool $testmode,
-        public ?string $reason = null,
-        public string $customerId = '',
-        public string $status = '',
-        public ?Money $total = null,
-        public ?Money $subtotal = null,
-        public ?TaxSummaryCollection $taxSummary = null,
-        public string $currency = '',
+        public readonly string $orderId,
+        public readonly string $chargebackId,
+        public readonly string $originalOrderId,
+        public readonly bool $testmode,
+        public readonly ?string $reason = null,
+        public readonly string $customerId = '',
+        public readonly string $status = '',
+        public readonly ?Money $total = null,
+        public readonly ?Money $subtotal = null,
+        public readonly ?TaxSummaryCollection $taxSummary = null,
+        public readonly string $currency = '',
     ) {
         //
     }
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             orderId: $webhook->entityId,
             chargebackId: $webhook->object['id'] ?? '',
             originalOrderId: $webhook->object['originalOrderId'] ?? $webhook->entityId,
             testmode: $webhook->testmode,
             reason: $webhook->object['reason'] ?? null,
-        );
+        ), $webhook);
     }
 
     public static function fromApiChargeback(ApiChargeback $chargeback): self

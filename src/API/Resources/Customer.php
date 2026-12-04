@@ -31,10 +31,13 @@ class Customer extends BaseResource
     public bool $testmode;
 
     /**
-     * @var array|object|null
-     * @example ["customer_id" => "123456"]
+     * Your custom metadata: string values keyed by string, or `null` when none
+     * was set. PHP turns a numeric key such as `"0"` into an integer key.
+     *
+     * @var array<array-key, string>|null
+     * @example ["order_id" => "123456"]
      */
-    public $metadata;
+    public ?array $metadata = null;
 
     public CustomerLinks $links;
 

@@ -45,10 +45,13 @@ class Checkout extends BaseResource
     public string $redirectUrlCanceled;
 
     /**
-     * @var array|object|null
+     * Your custom metadata: string values keyed by string, or `null` when none
+     * was set. PHP turns a numeric key such as `"0"` into an integer key.
+     *
+     * @var array<array-key, string>|null
      * @example ["order_id" => "123456"]
      */
-    public $metadata = null;
+    public ?array $metadata = null;
 
     public CheckoutLinks $links;
 

@@ -4,8 +4,8 @@ namespace Vatly\API\Types;
 
 class Link
 {
-    public string $href;
-    public string $type;
+    public readonly string $href;
+    public readonly string $type;
 
 
     public function __construct(string $href, string $type)

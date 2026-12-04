@@ -83,12 +83,13 @@ class WebhookEventFactory
      * Every event is built from the signed webhook payload — the money/tax
      * bearing ones by hydrating the api-php Resource from `$webhook->object`,
      * the rest straight from the envelope. No follow-up API call is made.
+     * Every event's getRawPayload() returns the webhook as Vatly sent it.
      *
      * @return SubscriptionStarted|SubscriptionBillingUpdated|SubscriptionResumed|SubscriptionUpdated|SubscriptionUpdateScheduled|SubscriptionCanceledImmediately|SubscriptionCanceledForNonpayment|SubscriptionCanceledWithGracePeriod|SubscriptionCancellationGracePeriodCompleted|OrderPaid|OrderCanceled|OrderChargebackReceived|OrderChargebackReversed|OrderPaymentFailed|CheckoutPaid|CheckoutFailed|CheckoutCanceled|CheckoutExpired|RefundCompleted|RefundFailed|RefundCanceled|OneOffProductUpdateSubmitted|OneOffProductUpdateApproved|OneOffProductUpdateRejected|OneOffProductArchived|OneOffProductUnarchived|SubscriptionPlanUpdateSubmitted|SubscriptionPlanUpdateApproved|SubscriptionPlanUpdateRejected|SubscriptionPlanArchived|SubscriptionPlanUnarchived|WebhookSetupReceived|UnsupportedWebhookReceived
      */
-    public function createFromWebhook(WebhookReceived $webhook): object
+    public function createFromWebhook(WebhookReceived $webhook): WebhookEventInterface
     {
-        return match ($webhook->eventName) {
+        $event = match ($webhook->eventName) {
             SubscriptionStarted::VATLY_EVENT_NAME => SubscriptionStarted::fromApiSubscription($this->hydrateSubscription($webhook)),
             SubscriptionBillingUpdated::VATLY_EVENT_NAME => SubscriptionBillingUpdated::fromApiSubscription($this->hydrateSubscription($webhook)),
             SubscriptionResumed::VATLY_EVENT_NAME => SubscriptionResumed::fromWebhook($webhook),
@@ -123,6 +124,12 @@ class WebhookEventFactory
             WebhookSetupReceived::VATLY_EVENT_NAME => WebhookSetupReceived::fromWebhook($webhook),
             default => UnsupportedWebhookReceived::fromWebhook($webhook),
         };
+
+        if (! $event instanceof UnsupportedWebhookReceived) {
+            $event->setRawPayloadFromWebhook($webhook);
+        }
+
+        return $event;
     }
 
     private function hydrateOrder(WebhookReceived $webhook): ApiOrder
@@ -183,7 +190,7 @@ class WebhookEventFactory
      */
     private function hydrate(WebhookReceived $webhook, BaseResource $resource): BaseResource
     {
-        $apiResult = json_decode((string) json_encode($webhook->object), false);
+        $apiResult = json_decode((string) json_encode($webhook->object, JSON_PRESERVE_ZERO_FRACTION), false);
 
         if (! $apiResult instanceof \stdClass) {
             $apiResult = new \stdClass();
@@ -200,7 +207,7 @@ class WebhookEventFactory
     public function fromPayload(WebhookPayload $payload): WebhookReceived
     {
         $object = $payload->object !== null
-            ? (array) json_decode((string) json_encode($payload->object), true)
+            ? (array) json_decode((string) json_encode($payload->object, JSON_PRESERVE_ZERO_FRACTION), true)
             : [];
 
         return new WebhookReceived(
@@ -212,6 +219,7 @@ class WebhookEventFactory
             testmode: $payload->testmode,
             createdAt: $payload->createdAt,
             object: $object,
+            rawPayload: $payload->getRawPayload(),
         );
     }
 

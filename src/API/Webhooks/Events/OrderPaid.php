@@ -10,7 +10,9 @@ use Vatly\API\Types\Money;
 use Vatly\API\Types\OrderLineData;
 use Vatly\API\Types\TaxSummaryCollection;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
 use Vatly\API\Webhooks\Concerns\NormalizesWebhookMetadata;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing an order being paid at Vatly.
@@ -23,8 +25,9 @@ use Vatly\API\Webhooks\Concerns\NormalizesWebhookMetadata;
  *
  * @immutable
  */
-class OrderPaid
+class OrderPaid implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
     use NormalizesWebhookMetadata;
 
     public const VATLY_EVENT_NAME = WebhookEventName::ORDER_PAID;
@@ -33,24 +36,24 @@ class OrderPaid
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $orderId,
-        public string $status,
-        public Money $total,
-        public Money $subtotal,
-        public TaxSummaryCollection $taxSummary,
-        public ?string $invoiceNumber,
-        public ?string $paymentMethod,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $orderId,
+        public readonly string $status,
+        public readonly Money $total,
+        public readonly Money $subtotal,
+        public readonly TaxSummaryCollection $taxSummary,
+        public readonly ?string $invoiceNumber,
+        public readonly ?string $paymentMethod,
+        public readonly bool $testmode,
         /** @var array<string, mixed>|null */
-        public ?array $metadata = null,
+        public readonly ?array $metadata = null,
         /**
          * The order's lines, mapped from the enriched API order. Empty for
          * back-compat when an order carries none.
          *
          * @var OrderLineData[]
          */
-        public array $lines = [],
+        public readonly array $lines = [],
         /**
          * Customer-portal URL of the order's invoice (`links.customerInvoice`),
          * so consumers need no follow-up GetOrder to link to it. Null when the
@@ -58,7 +61,7 @@ class OrderPaid
          * 72 hours (the customer then sees a page to request a new link), so
          * store it if useful but do not treat it as permanent.
          */
-        public ?string $customerInvoiceUrl = null,
+        public readonly ?string $customerInvoiceUrl = null,
         /**
          * Every discount on the order, each listed once with the amount it
          * takes off all lines added up. Empty when the order has no discount
@@ -67,7 +70,7 @@ class OrderPaid
          *
          * @var Discount[]
          */
-        public array $discounts = [],
+        public readonly array $discounts = [],
     ) {
         //
     }

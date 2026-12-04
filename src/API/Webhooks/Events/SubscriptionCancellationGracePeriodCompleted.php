@@ -7,6 +7,8 @@ namespace Vatly\API\Webhooks\Events;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a canceled subscription whose grace period has now run out.
@@ -27,29 +29,31 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class SubscriptionCancellationGracePeriodCompleted
+class SubscriptionCancellationGracePeriodCompleted implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::SUBSCRIPTION_CANCELLATION_GRACE_PERIOD_COMPLETED;
 
     /**
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $subscriptionId,
-        public DateTimeInterface $endsAt,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $subscriptionId,
+        public readonly DateTimeInterface $endsAt,
+        public readonly bool $testmode,
     ) {
         //
     }
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'] ?? '',
             subscriptionId: $webhook->entityId,
             endsAt: new DateTimeImmutable($webhook->object['endedAt'] ?? $webhook->createdAt),
             testmode: $webhook->testmode,
-        );
+        ), $webhook);
     }
 }

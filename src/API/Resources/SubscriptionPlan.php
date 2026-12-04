@@ -5,6 +5,7 @@ namespace Vatly\API\Resources;
 use Vatly\API\Exceptions\ApiException;
 use Vatly\API\Resources\Links\SubscriptionPlanLinks;
 use Vatly\API\Types\Money;
+use Vatly\API\Types\PendingSubscriptionPlanUpdate;
 
 class SubscriptionPlan extends BaseResource
 {
@@ -55,12 +56,10 @@ class SubscriptionPlan extends BaseResource
 
     /**
      * The changes that will take effect once a submitted update is approved, or
-     * `null` when there is no pending update. Only the fields that differ from
-     * the live plan are present.
-     *
-     * @var \stdClass|null
+     * `null` when there is no pending update. A field that is not changing is
+     * `null`.
      */
-    public $pendingUpdates = null;
+    public ?PendingSubscriptionPlanUpdate $pendingUpdates = null;
 
     /**
      * Lifecycle of a pending update, or `null` when there is none.

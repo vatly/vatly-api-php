@@ -6,6 +6,8 @@ namespace Vatly\API\Webhooks\Events;
 
 use Vatly\API\Resources\SubscriptionPlan as ApiSubscriptionPlan;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing an archived subscription plan being **unarchived** — re-opened to new
@@ -18,17 +20,19 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class SubscriptionPlanUnarchived
+class SubscriptionPlanUnarchived implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::SUBSCRIPTION_PLAN_UNARCHIVED;
 
     /**
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $subscriptionPlanId,
-        public bool $testmode,
-        public ApiSubscriptionPlan $subscriptionPlan,
+        public readonly string $subscriptionPlanId,
+        public readonly bool $testmode,
+        public readonly ApiSubscriptionPlan $subscriptionPlan,
     ) {
         //
     }

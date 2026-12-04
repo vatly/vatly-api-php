@@ -58,9 +58,10 @@ class WebhookEventEndpointTest extends BaseEndpointTest
         $this->assertNull($event->reason);
         $this->assertEquals('order', $event->entityType);
         $this->assertEquals($orderId, $event->entityId);
-        $this->assertIsObject($event->object);
-        $this->assertEquals($orderId, $event->object->id);
-        $this->assertEquals('paid', $event->object->status);
+        $this->assertIsArray($event->object);
+        $this->assertEquals($orderId, $event->object['id']);
+        $this->assertEquals('paid', $event->object['status']);
+        $this->assertSame(['value' => '29.99', 'currency' => 'EUR'], $event->object['total']);
 
         $this->assertEquals(self::API_ENDPOINT_URL.'/webhook-events/'.$webhookEventId, $event->links->self->href);
         $this->assertEquals('application/json', $event->links->self->type);

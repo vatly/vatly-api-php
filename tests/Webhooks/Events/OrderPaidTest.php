@@ -150,11 +150,14 @@ class OrderPaidTest extends BaseTestCase
 
     public function test_it_normalizes_object_metadata_from_api_order(): void
     {
-        $order = $this->makeApiOrder();
-        $order->metadata = (object) ['vatly_transaction_id' => 'tx_42'];
+        $order = \Vatly\API\Resources\ResourceFactory::createResourceFromApiResult(
+            (object) ['metadata' => json_decode('{"vatly_transaction_id":"tx_42"}')],
+            $this->makeApiOrder(),
+        );
 
         $event = OrderPaid::fromApiOrder($order);
 
+        $this->assertSame(['vatly_transaction_id' => 'tx_42'], $order->metadata);
         $this->assertSame(['vatly_transaction_id' => 'tx_42'], $event->metadata);
     }
 

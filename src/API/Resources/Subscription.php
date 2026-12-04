@@ -64,7 +64,12 @@ class Subscription extends BaseResource
      */
     public ?string $cancellationReason = null;
 
-    public string $startedAt;
+    /**
+     * When the subscription started, or `null` before it has.
+     *
+     * @example 2024-01-15T10:30:00Z
+     */
+    public ?string $startedAt = null;
 
     public ?string $endedAt;
 

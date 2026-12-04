@@ -7,6 +7,8 @@ namespace Vatly\API\Webhooks\Events;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Vatly\API\Types\WebhookEventName;
+use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
+use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
  * Event representing a subscription being canceled with a grace period at Vatly.
@@ -17,18 +19,20 @@ use Vatly\API\Types\WebhookEventName;
  *
  * @immutable
  */
-class SubscriptionCanceledWithGracePeriod
+class SubscriptionCanceledWithGracePeriod implements WebhookEventInterface
 {
+    use ExposesWebhookPayload;
+
     public const VATLY_EVENT_NAME = WebhookEventName::SUBSCRIPTION_CANCELED_WITH_GRACE_PERIOD;
 
     /**
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
     public function __construct(
-        public string $customerId,
-        public string $subscriptionId,
-        public DateTimeInterface $endsAt,
-        public bool $testmode,
+        public readonly string $customerId,
+        public readonly string $subscriptionId,
+        public readonly DateTimeInterface $endsAt,
+        public readonly bool $testmode,
         /**
          * Why the subscription was canceled, read straight from the delivery, or
          * `null` if absent. Typically `customer_request` or `merchant_request`
@@ -36,14 +40,14 @@ class SubscriptionCanceledWithGracePeriod
          *
          * @see \Vatly\API\Types\CancellationReason
          */
-        public ?string $cancellationReason = null,
+        public readonly ?string $cancellationReason = null,
     ) {
         //
     }
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'],
             subscriptionId: $webhook->entityId,
             // During the grace period the subscription hasn't ended, so Vatly
@@ -56,6 +60,6 @@ class SubscriptionCanceledWithGracePeriod
             ),
             testmode: $webhook->testmode,
             cancellationReason: $webhook->object['cancellationReason'] ?? null,
-        );
+        ), $webhook);
     }
 }
