@@ -7,6 +7,7 @@ namespace Vatly\Tests\API\HttpClient;
 use PHPUnit\Framework\TestCase;
 use Vatly\API\Exceptions\ApiException;
 use Vatly\API\Exceptions\AuthenticationException;
+use Vatly\API\Exceptions\CurlConnectTimeoutException;
 use Vatly\API\Exceptions\RateLimitException;
 use Vatly\API\Exceptions\ValidationException;
 use Vatly\API\HttpClient\CurlHttpClient;
@@ -137,5 +138,29 @@ class CurlHttpClientTest extends TestCase
         $this->expectExceptionMessage('Unable to decode the Vatly API response (HTTP status 200).');
 
         (new CurlHttpClient)->send('GET', self::$baseUrl . '/v1/not-json', [], null);
+    }
+
+    /** @test */
+    public function aConnectTimeoutIsRetriedAfterAWholeSecond(): void
+    {
+        $client = new class() extends CurlHttpClient {
+            /** @var float[] */
+            public array $attemptedAt = [];
+
+            protected function attemptRequest(string $httpMethod, string $url, array $headers, ?string $httpBody): ?object
+            {
+                $this->attemptedAt[] = microtime(true);
+
+                if (count($this->attemptedAt) === 1) {
+                    throw new CurlConnectTimeoutException('Unable to connect to Vatly.');
+                }
+
+                return (object) ['ok' => true];
+            }
+        };
+
+        $this->assertEquals((object) ['ok' => true], $client->send('GET', self::$baseUrl . '/v1/ok', [], null));
+        $this->assertCount(2, $client->attemptedAt);
+        $this->assertGreaterThanOrEqual(1.0, $client->attemptedAt[1] - $client->attemptedAt[0]);
     }
 }

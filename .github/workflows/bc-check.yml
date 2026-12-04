@@ -1,0 +1,28 @@
+name: backward compatibility
+on:
+  pull_request:
+jobs:
+  bc-check:
+    runs-on: ubuntu-latest
+    name: BC check
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          extensions: bcmath, curl, intl, json, openssl
+          tools: composer:v2
+          coverage: none
+      - name: Install the BC checker
+        run: composer global require --no-interaction --no-progress roave/backward-compatibility-check:^8
+      - name: Compare with the base branch
+        # Lists every class, method or signature change that breaks code using the
+        # previous version. A break in a 1.x pull request needs a new major version.
+        run: |
+          "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check" \
+            --from=${{ github.event.pull_request.base.sha }} \
+            --format=github-actions

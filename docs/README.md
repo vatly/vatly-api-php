@@ -230,6 +230,19 @@ try {
 
 ---
 
+## Money
+
+Every amount is a `Vatly\API\Types\Money` with a `currency` and a `value`. `value` is the exact decimal string the API sent, never rounded, with as many decimals as the API sends (`"17.35"` EUR, `"100"` JPY).
+
+| Method | Returns |
+| --- | --- |
+| `toMinorUnits()` | The amount in the currency's minor units, using its own number of decimals: `"17.35"` EUR is `1735`, `"100"` JPY is `100`. |
+| `toCents()` | The amount in cents, for two-decimal currencies such as EUR and USD. |
+
+Both use integer math. Instead of dropping part of the amount, they throw a `MoneyConversionException`: when the value has more decimals than the currency (`"17.355"` EUR), or for `toCents()`, when the currency does not have two decimals. Store `toMinorUnits()` together with the currency if you may receive currencies other than EUR and USD.
+
+---
+
 ## Backward compatibility
 
 From v1.0.0, this package follows [semantic versioning](https://semver.org): a minor or patch release does not break code that uses its public API. These are not part of that API:
