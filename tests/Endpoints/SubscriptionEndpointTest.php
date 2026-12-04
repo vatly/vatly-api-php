@@ -635,7 +635,6 @@ class SubscriptionEndpointTest extends BaseEndpointTest
             'id' => 'subscription_dummy_id',
             'resource' => 'subscription',
             'startedAt' => null,
-            'metadata' => ['plan_cohort' => 'early'],
         ]);
 
         $subscription = $this->client->subscriptions->get('subscription_dummy_id');

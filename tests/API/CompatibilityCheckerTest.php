@@ -12,7 +12,9 @@ class CompatibilityCheckerTest extends TestCase
 {
     public function test_min_php_version_matches_composer_constraint(): void
     {
-        $this->assertSame('8.0', CompatibilityChecker::MIN_PHP_VERSION);
+        $composer = json_decode((string) file_get_contents(__DIR__ . '/../../composer.json'), true);
+
+        $this->assertSame('^' . CompatibilityChecker::MIN_PHP_VERSION, $composer['require']['php']);
     }
 
     public function test_required_extensions_mirror_composer_require(): void

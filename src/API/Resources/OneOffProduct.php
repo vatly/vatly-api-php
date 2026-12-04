@@ -53,8 +53,8 @@ class OneOffProduct extends BaseResource
 
     /**
      * The changes that will take effect once a submitted update is approved, or
-     * `null` when there is no pending update. Only the fields that differ from
-     * the live product are present.
+     * `null` when there is no pending update. A field that is not changing is
+     * `null`.
      */
     public ?PendingOneOffProductUpdate $pendingUpdates = null;
 

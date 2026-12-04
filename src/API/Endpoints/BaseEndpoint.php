@@ -233,7 +233,30 @@ abstract class BaseEndpoint
             return null;
         }
 
-        return @json_encode(IdnEmail::normalizePayload($body));
+        return @json_encode(self::encodeMetadataAsObjects(IdnEmail::normalizePayload($body)));
+    }
+
+    /**
+     * `metadata` is a JSON object (or null) in the API. Cast every metadata array
+     * to an object so an empty or list-shaped array, such as a resource's
+     * `metadata` read back from `{}` or `{"0": "a"}`, is not sent as a JSON array.
+     *
+     * @param array<int|string, mixed> $payload
+     * @return array<int|string, mixed>
+     */
+    private static function encodeMetadataAsObjects(array $payload): array
+    {
+        foreach ($payload as $key => $value) {
+            if (! is_array($value)) {
+                continue;
+            }
+
+            $payload[$key] = $key === 'metadata'
+                ? (object) $value
+                : self::encodeMetadataAsObjects($value);
+        }
+
+        return $payload;
     }
 
     /**
