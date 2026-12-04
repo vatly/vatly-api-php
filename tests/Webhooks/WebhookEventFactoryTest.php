@@ -966,6 +966,45 @@ class WebhookEventFactoryTest extends BaseTestCase
         ];
     }
 
+    public function test_a_resource_hydrated_from_a_signed_webhook_keeps_its_raw_object(): void
+    {
+        $object = [
+            'id' => 'subscription_plan_123',
+            'resource' => 'subscription_plan',
+            'testmode' => false,
+            'name' => 'Pro',
+            'description' => 'Billed monthly',
+            'basePrice' => ['value' => '9.00', 'currency' => 'EUR'],
+            'taxBehavior' => 'inclusive',
+            'interval' => 'month',
+            'intervalCount' => 1,
+            'productType' => 'saas',
+            'status' => 'active',
+            'archivedAt' => null,
+            'pendingUpdates' => null,
+            'updateStatus' => null,
+            'createdAt' => '2024-01-15T10:30:00Z',
+            'futureRatio' => 21.0,
+        ];
+        $body = (string) json_encode([
+            'id' => 'webhook_event_123',
+            'resource' => 'webhook_event',
+            'eventName' => 'subscription_plan.update_approved',
+            'entityType' => 'subscription_plan',
+            'entityId' => 'subscription_plan_123',
+            'object' => $object,
+            'createdAt' => '2024-01-15T10:00:00Z',
+            'testmode' => false,
+        ], JSON_PRESERVE_ZERO_FRACTION);
+        $timestamp = time();
+        $signature = "t={$timestamp},v1=".hash_hmac('sha256', $timestamp.'.'.$body, 'secret');
+
+        $event = $this->factory->createFromWebhook($this->factory->fromPayload(Webhook::parse($body, $signature, 'secret')));
+
+        $this->assertInstanceOf(SubscriptionPlanUpdateApproved::class, $event);
+        $this->assertSame($object, $event->subscriptionPlan->getRawPayload());
+    }
+
     public function test_an_event_built_directly_from_a_webhook_has_its_raw_payload(): void
     {
         $webhook = $this->makeWebhook(

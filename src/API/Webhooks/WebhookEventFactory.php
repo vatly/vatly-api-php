@@ -190,7 +190,7 @@ class WebhookEventFactory
      */
     private function hydrate(WebhookReceived $webhook, BaseResource $resource): BaseResource
     {
-        $apiResult = json_decode((string) json_encode($webhook->object), false);
+        $apiResult = json_decode((string) json_encode($webhook->object, JSON_PRESERVE_ZERO_FRACTION), false);
 
         if (! $apiResult instanceof \stdClass) {
             $apiResult = new \stdClass();
