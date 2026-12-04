@@ -14,6 +14,11 @@ use Vatly\API\Webhooks\WebhookEventInterface;
 class UnsupportedWebhookReceived implements WebhookEventInterface
 {
     /**
+     * @var array<string, mixed>
+     */
+    private array $rawPayload = [];
+
+    /**
      * @param array<string, mixed> $object
      * @internal Build events with WebhookEventFactory or the static from*() constructors; this constructor may gain arguments in any position.
      */
@@ -32,7 +37,7 @@ class UnsupportedWebhookReceived implements WebhookEventInterface
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        $event = new self(
             id: $webhook->id,
             resource: $webhook->resource,
             eventName: $webhook->eventName,
@@ -42,6 +47,10 @@ class UnsupportedWebhookReceived implements WebhookEventInterface
             createdAt: $webhook->createdAt,
             object: $webhook->object,
         );
+
+        $event->rawPayload = $webhook->getRawPayload();
+
+        return $event;
     }
 
     public function getEventName(): string
@@ -56,7 +65,7 @@ class UnsupportedWebhookReceived implements WebhookEventInterface
      */
     public function getRawPayload(): array
     {
-        return [
+        return $this->rawPayload !== [] ? $this->rawPayload : [
             'id' => $this->id,
             'resource' => $this->resource,
             'eventName' => $this->eventName,

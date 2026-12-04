@@ -47,7 +47,7 @@ class SubscriptionCanceledWithGracePeriod implements WebhookEventInterface
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'],
             subscriptionId: $webhook->entityId,
             // During the grace period the subscription hasn't ended, so Vatly
@@ -60,6 +60,6 @@ class SubscriptionCanceledWithGracePeriod implements WebhookEventInterface
             ),
             testmode: $webhook->testmode,
             cancellationReason: $webhook->object['cancellationReason'] ?? null,
-        );
+        ), $webhook);
     }
 }

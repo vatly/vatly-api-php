@@ -56,13 +56,13 @@ class OrderChargebackReceived implements WebhookEventInterface
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             orderId: $webhook->entityId,
             chargebackId: $webhook->object['id'] ?? '',
             originalOrderId: $webhook->object['originalOrderId'] ?? $webhook->entityId,
             testmode: $webhook->testmode,
             reason: $webhook->object['reason'] ?? null,
-        );
+        ), $webhook);
     }
 
     public static function fromApiChargeback(ApiChargeback $chargeback): self

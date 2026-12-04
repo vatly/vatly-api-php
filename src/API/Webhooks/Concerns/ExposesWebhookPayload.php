@@ -37,6 +37,13 @@ trait ExposesWebhookPayload
      */
     public function setRawPayloadFromWebhook(WebhookReceived $webhook): void
     {
-        $this->rawPayload = $webhook->toArray();
+        $this->rawPayload = $webhook->getRawPayload();
+    }
+
+    private static function withRawPayload(self $event, WebhookReceived $webhook): self
+    {
+        $event->setRawPayloadFromWebhook($webhook);
+
+        return $event;
     }
 }

@@ -49,11 +49,11 @@ class SubscriptionCancellationGracePeriodCompleted implements WebhookEventInterf
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'] ?? '',
             subscriptionId: $webhook->entityId,
             endsAt: new DateTimeImmutable($webhook->object['endedAt'] ?? $webhook->createdAt),
             testmode: $webhook->testmode,
-        );
+        ), $webhook);
     }
 }

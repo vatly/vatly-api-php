@@ -43,6 +43,7 @@ use Vatly\API\Webhooks\Events\SubscriptionUpdateScheduled;
 use Vatly\API\Webhooks\Events\UnsupportedWebhookReceived;
 use Vatly\API\Webhooks\Events\WebhookReceived;
 use Vatly\API\Webhooks\Events\WebhookSetupReceived;
+use Vatly\API\Webhooks\Webhook;
 use Vatly\API\Webhooks\WebhookEventFactory;
 use Vatly\API\Webhooks\WebhookEventInterface;
 use Vatly\API\Webhooks\WebhookPayload;
@@ -922,6 +923,60 @@ class WebhookEventFactoryTest extends BaseTestCase
             $this->assertSame($webhook->eventName, $event->getEventName());
             $this->assertSame($webhook->toArray(), $event->getRawPayload());
         }
+    }
+
+    /**
+     * @dataProvider signedEnvelopeProvider
+     * @param array<string, mixed> $object
+     */
+    public function test_the_raw_payload_is_the_signed_webhook_including_fields_the_sdk_does_not_declare(string $eventName, string $entityType, array $object): void
+    {
+        $body = (string) json_encode([
+            'id' => 'webhook_event_123',
+            'resource' => 'webhook_event',
+            'eventName' => $eventName,
+            'entityType' => $entityType,
+            'entityId' => $object['id'],
+            'reason' => 'renewed',
+            'object' => $object,
+            'createdAt' => '2024-01-15T10:00:00Z',
+            'testmode' => false,
+            'links' => ['self' => ['href' => 'https://api.vatly.com/v1/webhook-events/webhook_event_123', 'type' => 'application/hal+json']],
+        ]);
+        $timestamp = time();
+        $signature = "t={$timestamp},v1=".hash_hmac('sha256', $timestamp.'.'.$body, 'secret');
+
+        $webhook = $this->factory->fromPayload(Webhook::parse($body, $signature, 'secret'));
+
+        $this->assertSame(json_decode($body, true), $this->factory->createFromWebhook($webhook)->getRawPayload());
+    }
+
+    /**
+     * One event built from a hydrated resource, one built straight from the
+     * webhook, and one the SDK has no class for.
+     *
+     * @return array<string, array{0: string, 1: string, 2: array<string, mixed>}>
+     */
+    public function signedEnvelopeProvider(): array
+    {
+        return [
+            'subscription.updated' => ['subscription.updated', 'subscription', $this->fatSubscription(['id' => 'sub_123', 'customerId' => 'cus_456', 'subscriptionPlanId' => 'plan_123', 'name' => 'Pro Plan', 'quantity' => 1, 'basePrice' => ['value' => '9.99', 'currency' => 'EUR'], 'interval' => 'month', 'mandate' => null])],
+            'checkout.paid' => ['checkout.paid', 'checkout', ['id' => 'checkout_123', 'customerId' => 'cus_456', 'status' => 'paid']],
+            'unsupported' => ['refund.created', 'refund', ['id' => 'refund_123', 'resource' => 'refund']],
+        ];
+    }
+
+    public function test_an_event_built_directly_from_a_webhook_has_its_raw_payload(): void
+    {
+        $webhook = $this->makeWebhook(
+            eventName: 'checkout.paid',
+            entityType: 'checkout',
+            entityId: 'checkout_123',
+            object: ['customerId' => 'cus_456', 'status' => 'paid'],
+        );
+
+        $this->assertSame($webhook->toArray(), CheckoutPaid::fromWebhook($webhook)->getRawPayload());
+        $this->assertSame($webhook->toArray(), UnsupportedWebhookReceived::fromWebhook($webhook)->getRawPayload());
     }
 
     public function test_every_event_class_implements_the_webhook_event_interface(): void

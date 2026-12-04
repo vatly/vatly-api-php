@@ -48,12 +48,12 @@ class OrderCanceled implements WebhookEventInterface
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'] ?? '',
             orderId: $webhook->entityId,
             status: $webhook->object['status'] ?? 'canceled',
             testmode: $webhook->testmode,
             cancellationReason: $webhook->object['cancellationReason'] ?? null,
-        );
+        ), $webhook);
     }
 }

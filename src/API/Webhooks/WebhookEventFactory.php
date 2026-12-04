@@ -219,6 +219,7 @@ class WebhookEventFactory
             testmode: $payload->testmode,
             createdAt: $payload->createdAt,
             object: $object,
+            rawPayload: $payload->getRawPayload(),
         );
     }
 

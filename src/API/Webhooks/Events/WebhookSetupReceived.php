@@ -47,7 +47,7 @@ class WebhookSetupReceived implements WebhookEventInterface
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             id: $webhook->id,
             resource: $webhook->resource,
             eventName: $webhook->eventName,
@@ -56,6 +56,6 @@ class WebhookSetupReceived implements WebhookEventInterface
             testmode: $webhook->testmode,
             createdAt: $webhook->createdAt,
             object: $webhook->object,
-        );
+        ), $webhook);
     }
 }

@@ -45,13 +45,13 @@ class CheckoutFailed implements WebhookEventInterface
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             checkoutId: $webhook->entityId,
             customerId: $webhook->object['customerId'] ?? null,
             orderId: $webhook->object['orderId'] ?? null,
             status: $webhook->object['status'] ?? CheckoutStatus::STATUS_FAILED,
             testmode: $webhook->testmode,
             metadata: self::normalizeMetadata($webhook->object['metadata'] ?? null),
-        );
+        ), $webhook);
     }
 }

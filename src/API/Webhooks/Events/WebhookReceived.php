@@ -32,6 +32,7 @@ class WebhookReceived implements WebhookEventInterface
         public readonly bool $testmode,
         public readonly string $createdAt,
         public readonly array $object,
+        private readonly array $rawPayload = [],
     ) {
         //
     }
@@ -67,12 +68,15 @@ class WebhookReceived implements WebhookEventInterface
     }
 
     /**
-     * The webhook as Vatly sent it, with the resource under `object`.
+     * The webhook as Vatly sent it, with the resource under `object`. Fields
+     * this class doesn't declare, such as `reason` or `links`, are only here.
+     * Rebuilt from the declared fields when the webhook did not come from
+     * {@see \Vatly\API\Webhooks\Webhook::parse()}.
      *
      * @return array<string, mixed>
      */
     public function getRawPayload(): array
     {
-        return $this->toArray();
+        return $this->rawPayload !== [] ? $this->rawPayload : $this->toArray();
     }
 }

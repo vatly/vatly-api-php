@@ -46,11 +46,11 @@ class SubscriptionUpdateScheduled implements WebhookEventInterface
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'],
             subscriptionId: $webhook->entityId,
             testmode: $webhook->testmode,
             scheduledUpdate: ScheduledSubscriptionUpdate::fromArray($webhook->object['scheduledUpdate']),
-        );
+        ), $webhook);
     }
 }

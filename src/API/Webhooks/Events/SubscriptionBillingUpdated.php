@@ -83,7 +83,7 @@ class SubscriptionBillingUpdated implements WebhookEventInterface
      */
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'],
             subscriptionId: $webhook->entityId,
             planId: $webhook->object['subscriptionPlanId'],
@@ -91,6 +91,6 @@ class SubscriptionBillingUpdated implements WebhookEventInterface
             quantity: $webhook->object['quantity'],
             testmode: $webhook->testmode,
             mandate: self::mandateFromWebhookObject($webhook->object),
-        );
+        ), $webhook);
     }
 }

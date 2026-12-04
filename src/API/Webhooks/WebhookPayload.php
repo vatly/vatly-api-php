@@ -73,6 +73,7 @@ class WebhookPayload
         bool $testmode,
         string $createdAt,
         ?object $object = null,
+        private readonly array $rawPayload = [],
     ) {
         $this->id = $id;
         $this->resource = $resource;
@@ -82,5 +83,16 @@ class WebhookPayload
         $this->object = $object;
         $this->testmode = $testmode;
         $this->createdAt = $createdAt;
+    }
+
+    /**
+     * The webhook exactly as Vatly sent it, decoded to arrays, or `[]` when this
+     * payload was not built by {@see Webhook::parse()}.
+     *
+     * @return array<string, mixed>
+     */
+    public function getRawPayload(): array
+    {
+        return $this->rawPayload;
     }
 }

@@ -45,12 +45,12 @@ class SubscriptionCanceledImmediately implements WebhookEventInterface
 
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'],
             subscriptionId: $webhook->entityId,
             endsAt: new DateTimeImmutable($webhook->createdAt),
             testmode: $webhook->testmode,
             cancellationReason: $webhook->object['cancellationReason'] ?? null,
-        );
+        ), $webhook);
     }
 }

@@ -73,7 +73,7 @@ class SubscriptionUpdated implements WebhookEventInterface
      */
     public static function fromWebhook(WebhookReceived $webhook): self
     {
-        return new self(
+        return self::withRawPayload(new self(
             customerId: $webhook->object['customerId'],
             subscriptionId: $webhook->entityId,
             planId: $webhook->object['subscriptionPlanId'],
@@ -84,6 +84,6 @@ class SubscriptionUpdated implements WebhookEventInterface
             interval: $webhook->object['interval'],
             intervalCount: (int) $webhook->object['intervalCount'],
             testmode: $webhook->testmode,
-        );
+        ), $webhook);
     }
 }
