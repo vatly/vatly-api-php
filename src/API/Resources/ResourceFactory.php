@@ -36,7 +36,7 @@ class ResourceFactory
     public static function createResourceFromApiResult(object $apiResult, BaseResource $resource): BaseResource
     {
         /** @var array<string, mixed> $rawPayload */
-        $rawPayload = (array) json_decode((string) json_encode($apiResult), true);
+        $rawPayload = (array) json_decode((string) json_encode($apiResult, JSON_PRESERVE_ZERO_FRACTION), true);
         $resource->setRawPayload($rawPayload);
 
         foreach ($apiResult as $property => $value) {
@@ -112,7 +112,7 @@ class ResourceFactory
                 case 'object':
                     $resource->{$property} = null === $value
                         ? null
-                        : json_decode((string) json_encode($value), true);
+                        : json_decode((string) json_encode($value, JSON_PRESERVE_ZERO_FRACTION), true);
 
                     break;
 

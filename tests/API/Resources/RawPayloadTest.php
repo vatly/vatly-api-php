@@ -53,6 +53,15 @@ class RawPayloadTest extends BaseTestCase
         $this->assertSame($line, $order->lines()[0]->getRawPayload());
     }
 
+    public function test_the_raw_payload_keeps_whole_valued_floats_as_floats(): void
+    {
+        $body = '{"id":"order_1","futureTax":[{"rate":{"percentage":21.0}}],"futureRatio":100.0,"count":3}';
+
+        $order = ResourceFactory::createResourceFromApiResult(json_decode($body), new Order($this->client));
+
+        $this->assertSame(json_decode($body, true), $order->getRawPayload());
+    }
+
     public function test_a_resource_not_built_from_a_response_has_an_empty_raw_payload(): void
     {
         $this->assertSame([], (new Order($this->client))->getRawPayload());

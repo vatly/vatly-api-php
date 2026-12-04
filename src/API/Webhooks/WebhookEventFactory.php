@@ -207,7 +207,7 @@ class WebhookEventFactory
     public function fromPayload(WebhookPayload $payload): WebhookReceived
     {
         $object = $payload->object !== null
-            ? (array) json_decode((string) json_encode($payload->object), true)
+            ? (array) json_decode((string) json_encode($payload->object, JSON_PRESERVE_ZERO_FRACTION), true)
             : [];
 
         return new WebhookReceived(
