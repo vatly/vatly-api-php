@@ -46,7 +46,7 @@ class CurlHttpClient implements HttpClientInterface
     public function send(string $httpMethod, string $url, array $headers, ?string $httpBody): ?object
     {
         for ($i = 0; $i <= self::MAX_RETRIES; $i++) {
-            usleep($i * self::DELAY_INCREASE_MS);
+            usleep($i * self::DELAY_INCREASE_MS * 1000);
 
             try {
                 return $this->attemptRequest($httpMethod, $url, $headers, $httpBody);

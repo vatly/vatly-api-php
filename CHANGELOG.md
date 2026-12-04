@@ -4,6 +4,30 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+### Upgrading
+
+- **`Money::toCents()` throws instead of returning a wrong number.** It used to assume two decimals for every currency: it dropped extra decimals (`"17.355"` became `1735`) and multiplied amounts in other currencies by 100 (`"100"` JPY became `10000`). It now throws a `MoneyConversionException` in those cases. EUR and USD amounts the API sends today convert exactly as before. To convert any currency, use the new `toMinorUnits()`:
+  ```php
+  // Before
+  $cents = $order->total->toCents();
+  // After, if you may receive currencies without two decimals
+  $minorUnits = $order->total->toMinorUnits();
+  ```
+
+### Added
+
+- **`Money::toMinorUnits()`** converts to the currency's own minor units, using its number of decimals from ICU: `"17.35"` EUR is `1735`, `"100"` JPY is `100`, `"1.250"` KWD is `1250`. Trailing zeros are fine; any other extra decimal throws `MoneyConversionException`, which implements `VatlyException`.
+- **`UPGRADE-1.0.md`** lists every change to make when upgrading from v0.1.0-alpha.38 or earlier.
+- CI checks every pull request for backward-incompatible changes to the public API (Roave BC check).
+
+### Fixed
+
+- **A connect timeout is retried after 1, 2, 3, 4 and 5 seconds**, as intended. The delay was in microseconds, so all five retries ran within milliseconds.
+
+### Docs
+
+- The CHANGELOG has its own sections for v0.1.0-alpha.17 to alpha.22 (their entries were listed under alpha.23) and for alpha.24 to alpha.28 (missing).
+
 ## v0.1.0-alpha.44 - 2026-12-04
 
 ### Upgrading
@@ -303,6 +327,46 @@ All notable changes to `vatly-api-php` will be documented in this file.
 - Corrected `docs/SubscriptionPlans.md` property table to match the resource (`basePrice` as `Money`; statuses `active`/`pending`/`rejected`) — it previously documented non-existent `amount`/`currency`/`trialDays` fields.
 - Product listings (`oneOffProducts->page()`, `subscriptionPlans->page()`) document the `includeArchived` filter.
 
+## v0.1.0-alpha.28
+
+### Added
+
+- `SubscriptionCanceledImmediately` and `SubscriptionCanceledWithGracePeriod` expose `cancellationReason` (`merchant_request`, `customer_request` or `null`), read from the webhook payload, like `SubscriptionCanceledForNonpayment`.
+
+## v0.1.0-alpha.27
+
+### Added
+
+- **Customer portal sessions.** `customers->createPortalSession($id, [...])` (`POST /v1/customers/{id}/portal-sessions`) returns a new `PortalSession`: a short-lived, single-use link to the hosted portal.
+- **`Subscription->cancellationReason`** (nullable: `payment_failure`, `merchant_request` or `customer_request`), with a new `CancellationReason` constants class.
+- **`subscription.canceled_for_nonpayment` webhook.** A `WebhookEventName` constant and the typed `SubscriptionCanceledForNonpayment` event, sent when payment recovery is exhausted and the subscription is canceled.
+
+## v0.1.0-alpha.26
+
+### Fixed
+
+- **`Subscription->scheduledUpdate` is a typed `ScheduledSubscriptionUpdate`** (was a raw `stdClass`), which gains the nullable `effectiveAt`. The resource and the `subscription.update_scheduled` webhook now hydrate the same class.
+
+## v0.1.0-alpha.25
+
+### Added
+
+- **Catalogue management** for one-off products and subscription plans: `update()` (reviewed before it applies, exposed as `pendingUpdates` and `updateStatus`), `archive()` and `unarchive()`, with matching resource methods; new `taxBehavior`, `productType` and `archivedAt` fields; `includeArchived` when listing.
+- **Checkouts:** `locale` on create and on the `Checkout` resource.
+- **Customers:** `customers->listByEmail()` to find a customer id.
+- **Subscriptions:** `scheduledUpdate`, the change pending for the next cycle.
+- **Test helpers:** `fastForwardSubscriptionRenewal()` accepts a forced payment outcome (`paymentStatus` and `failureReason`).
+- **Webhooks:** typed events for the 10 catalogue events (`OneOffProductUpdateSubmitted` to `SubscriptionPlanUnarchived`), with `WebhookEventName` constants, mapped by `WebhookEventFactory`.
+
+## v0.1.0-alpha.24
+
+### Added
+
+- **`oneOffProducts->create([...])`** (`POST /v1/one-off-products`) with `name`, `description`, `basePrice` and `productType` (`saas` or `ebook`).
+- **`subscriptionPlans->create([...])`** (`POST /v1/subscription-plans`) with `name`, `description`, `basePrice`, `productType` (`saas`), `interval` and `intervalCount`.
+
+Products created with a live key start as `pending` until Vatly approves them; with a test key they are `active` at once.
+
 ## v0.1.0-alpha.23
 
 ### Added
@@ -321,24 +385,57 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 - **The `simulate-failure` test helper.** `TestHelpersEndpoint::simulatePaymentFailure()` (and its tests) is removed — the upstream `POST /v1/test-helpers/mandated-payments/{transactionId}/simulate-failure` route was deleted upstream. The fast-forward-renewal helper is unchanged.
 
-- `Vatly\API\Webhooks\WebhookEventFactory` — turns a verified webhook into a typed `Vatly\API\Webhooks\Events\*` DTO entirely within api-php (verify → parse → map). Constructed with a single `VatlyApiClient` (`__construct(VatlyApiClient $apiClient)`); `createFromWebhook(WebhookReceived $webhook)` maps to the matching event, `fromPayload(WebhookPayload $payload)` adapts a parsed payload into a `WebhookReceived`, and `getSupportedEvents()` / `isSupported()` describe the surface. Because Vatly sends fat, HMAC-signed payloads (the `object` is byte-identical to the `GET /…/{id}` body), the factory builds every event from the signed payload — hydrating the matching api-php resource in memory for money/tax-bearing events via `ResourceFactory` — and makes **no follow-up API call**. This was previously owned by `vatly-fluent-php`; api-php is now the source of truth.
-- `Vatly\API\Webhooks\Events\WebhookSetupReceived` — typed event DTO for the `webhook.setup` verification call. Carries the webhook envelope (`id`, `resource`, `eventName`, `entityType`, `entityId`, `testmode`, `createdAt`, `object`); build it from a `WebhookReceived` via `WebhookSetupReceived::fromWebhook()`. Previously this event had no DTO and fell through to `UnsupportedWebhookReceived`.
+## v0.1.0-alpha.22
+
+### Docs
+
+- Documented the checkout `price` override on product items, fixed the `basePrice` property in `OneOffProducts.md`, and pointed the docs to https://docs.vatly.com/openapi.yaml as the source of truth for accepted fields. No code change.
+
+## v0.1.0-alpha.21
+
+### Added
+
 - **`testmode` on every business event DTO.** All `Vatly\API\Webhooks\Events\*` order/subscription/refund/chargeback/checkout events now carry a `public bool $testmode`, populated from the source resource (`$resource->testmode` on the enriched path) or the webhook envelope (`$webhook->testmode` on the payload path). This mirrors the envelope events (`WebhookReceived`/`WebhookSetupReceived`/`UnsupportedWebhookReceived`), which already exposed it, and lets downstream consumers segregate test/live records and select the matching API key per record. **Breaking** — `testmode` is a required constructor parameter; all events are built via their `from*()` mappers, so no call-site change is needed unless you construct an event directly.
+
+## v0.1.0-alpha.20
 
 ### Fixed
 
 - Corrected renamed endpoint paths (`invoice-update-link`, `billing-update-link`). `OrderEndpoint::requestAddressUpdateLink()` now `POST`s to `/orders/{id}/invoice-update-link` (was `/request-address-update-link`), and `SubscriptionEndpoint::updateBilling()` now `POST`s to `/subscriptions/{id}/billing-update-link` (was a `PATCH` to `/update-billing`). The PHP method names are unchanged. Both previously hit dead paths.
 - `Vatly\API\Resources\Links\OrderLinks::$customer` is now nullable (`?Link`). The stabilized v1 response contract now always includes the `customer` link on an order and sets it to `null` for orders with no associated customer (previously the field was omitted). Hydrating such an order into the non-nullable property threw a `TypeError`.
-- Corrected stale docblocks on `Vatly\API\Webhooks\Events\OrderPaid` and `OrderChargebackReceived` that claimed the webhook event factory enriches the event via a follow-up `GetOrder` / `GetChargeback` API call. Events are now built from the signed webhook payload with no follow-up GET; the docblocks describe that flow.
 
 ### Changed
 
-- **Synced `openapi.yaml` to the latest published spec ("stabilize v1 response contract + fix OpenAPI inconsistencies").** Substantive changes: every operation gained a `default` → `UnexpectedError` response (a catch-all consolidating the previous `BadRequest` / `TooManyRequests` / `InternalServerError` responses, branching on status code with the `Retry-After` header on `429`); the `AddressUpdateLink` schema was renamed to `InvoiceUpdateLink`; and the `Checkout`/`Order`/`Refund`/`Chargeback` resources now always include their `customerId` / `orderId` / `order` / `customer` fields-and-links (set to `null` rather than omitted) and mark them `required`, with the `Order` `customer` link now `oneOf [Link, null]`. The rest is descriptive (the `order.customerInvoice` link is now `text/html`, `prod_`/`plan_` checkout-id examples became `one_off_product_`/`subscription_plan_`, and various example/description tidy-ups). See the `### Fixed` `OrderLinks::$customer` entry for the one matching SDK change.
-- **Renamed the `payment.failed` webhook event to `order.payment_failed`.** The `WebhookEventName::PAYMENT_FAILED` constant is now `WebhookEventName::ORDER_PAYMENT_FAILED` (value `order.payment_failed`), and the `PaymentFailed` event DTO is now `Vatly\API\Webhooks\Events\OrderPaymentFailed`. The OpenAPI `webhooks:` block and the `eventName` enums were updated to match. **Breaking** — there is no backwards-compatible alias; update references to the new name.
+- **Synced `openapi.yaml` to the latest published spec ("stabilize v1 response contract + fix OpenAPI inconsistencies").** Substantive changes: every operation gained a `default` → `UnexpectedError` response (a catch-all consolidating the previous `BadRequest` / `TooManyRequests` / `InternalServerError` responses, branching on status code with the `Retry-After` header on `429`); the `AddressUpdateLink` schema was renamed to `InvoiceUpdateLink`; and the `Checkout`/`Order`/`Refund`/`Chargeback` resources now always include their `customerId` / `orderId` / `order` / `customer` fields-and-links (set to `null` rather than omitted) and mark them `required`, with the `Order` `customer` link now `oneOf [Link, null]`. The rest is descriptive (the `order.customerInvoice` link is now `text/html`, `prod_`/`plan_` checkout-id examples became `one_off_product_`/`subscription_plan_`, and various example/description tidy-ups). See the `OrderLinks::$customer` entry under Fixed for the one matching SDK change.
+
+## v0.1.0-alpha.19
+
+### Added
+
+- `Vatly\API\Webhooks\WebhookEventFactory` — turns a verified webhook into a typed `Vatly\API\Webhooks\Events\*` DTO entirely within api-php (verify → parse → map). Constructed with a single `VatlyApiClient` (`__construct(VatlyApiClient $apiClient)`); `createFromWebhook(WebhookReceived $webhook)` maps to the matching event, `fromPayload(WebhookPayload $payload)` adapts a parsed payload into a `WebhookReceived`, and `getSupportedEvents()` / `isSupported()` describe the surface. Because Vatly sends fat, HMAC-signed payloads (the `object` is byte-identical to the `GET /…/{id}` body), the factory builds every event from the signed payload — hydrating the matching api-php resource in memory for money/tax-bearing events via `ResourceFactory` — and makes **no follow-up API call**. This was previously owned by `vatly-fluent-php`; api-php is now the source of truth.
+
+### Fixed
+
+- Corrected stale docblocks on `Vatly\API\Webhooks\Events\OrderPaid` and `OrderChargebackReceived` that claimed the webhook event factory enriches the event via a follow-up `GetOrder` / `GetChargeback` API call. Events are now built from the signed webhook payload with no follow-up GET; the docblocks describe that flow.
+
+## v0.1.0-alpha.18
+
+### Changed
+
 - **Webhook event DTO money fields are now `Vatly\API\Types\Money` instead of integer cents**, matching the rest of api-php (where API resources already expose money as `Money`). Affected fields: `OrderPaid`/`OrderPaymentFailed` `total` + `subtotal`; `RefundCompleted`/`RefundFailed`/`RefundCanceled` `total` + `subtotal`; `OrderChargebackReceived`/`OrderChargebackReversed` `total` + `subtotal` (now nullable `?Money`, defaulting to `null` on the sparse-webhook path); and `OrderLineData` `basePrice`/`total`/`subtotal`. Consumers read `$event->total->toCents()` for integer cents and `$event->total->currency` for the currency. `Money::toCents()` is unchanged. **Breaking.**
 - **Dropped the now-redundant standalone `currency` field** from `OrderPaid`, `OrderPaymentFailed`, `RefundCompleted`, `RefundFailed`, and `RefundCanceled` — read `$event->total->currency` instead. The chargeback events (`OrderChargebackReceived`, `OrderChargebackReversed`) **keep** `currency`, since their `total` is nullable on the sparse-webhook path and can't reliably source it. **Breaking.**
 - **Moved `OrderLineData` from `Vatly\API\Data\OrderLineData` to `Vatly\API\Types\OrderLineData`** (and removed the now-empty `Data\` namespace), so it sits alongside the other shared types. Update `use` statements accordingly. **Breaking.**
 - **`CompatibilityChecker` hardened.** `MIN_PHP_VERSION` bumped from `7.4` to `8.0` to match composer's `php: ^8.0` constraint, and `checkCompatibility()` now verifies every required PHP extension (`bcmath`, `curl`, `intl`, `openssl`, `json`) instead of only `json` — notably `bcmath`, which `Money::toCents()` relies on. New `IncompatiblePlatformException` codes `INCOMPATIBLE_BCMATH_EXTENSION`, `INCOMPATIBLE_INTL_EXTENSION`, and `INCOMPATIBLE_OPENSSL_EXTENSION` cover the added checks.
+
+## v0.1.0-alpha.17
+
+### Added
+
+- `Vatly\API\Webhooks\Events\WebhookSetupReceived` — typed event DTO for the `webhook.setup` verification call. Carries the webhook envelope (`id`, `resource`, `eventName`, `entityType`, `entityId`, `testmode`, `createdAt`, `object`); build it from a `WebhookReceived` via `WebhookSetupReceived::fromWebhook()`. Previously this event had no DTO and fell through to `UnsupportedWebhookReceived`.
+
+### Changed
+
+- **Renamed the `payment.failed` webhook event to `order.payment_failed`.** The `WebhookEventName::PAYMENT_FAILED` constant is now `WebhookEventName::ORDER_PAYMENT_FAILED` (value `order.payment_failed`), and the `PaymentFailed` event DTO is now `Vatly\API\Webhooks\Events\OrderPaymentFailed`. The OpenAPI `webhooks:` block and the `eventName` enums were updated to match. **Breaking** — there is no backwards-compatible alias; update references to the new name.
 
 ## v0.1.0-alpha.16
 
