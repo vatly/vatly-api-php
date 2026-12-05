@@ -1,5 +1,9 @@
 name: dependabot-auto-merge
-on: pull_request_target
+# `pull_request`, not `pull_request_target`: since 2 December 2026 GitHub blocks
+# `pull_request_target` in public repositories by default, so every PR event
+# ended in startup_failure. A Dependabot-triggered `pull_request` run gets the
+# write permissions below, which is all auto-merge needs.
+on: pull_request
 
 permissions:
   pull-requests: write
@@ -8,7 +12,7 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
     steps:
     
       - name: Dependabot metadata
