@@ -25,9 +25,9 @@ The `eventName` field on a delivery identifies what happened. See [`Vatly\API\Ty
 | `subscription.updated` | A subscription changed immediately (plan, price, interval or quantity). `object` is the subscription with its new values. |
 | `subscription.update_scheduled` | A change was scheduled for the next billing cycle. `object` is the subscription's current state; the target values are in `object.scheduledUpdate` (`subscriptionPlanId`, `name`, `description`, `basePrice`, `quantity`, `interval`, `intervalCount`, `effectiveAt`). |
 | `checkout.paid` | Checkout was paid successfully. |
-| `checkout.failed` | Legacy: no longer sent. A failed payment returns the buyer to the same checkout to try again. |
-| `checkout.canceled` | The buyer canceled the checkout with its own cancel button; the checkout ended. |
-| `checkout.expired` | The checkout expired unpaid; the checkout ended. |
+| `checkout.failed` | Legacy: not created for payment attempts since 7 December 2026, because a failed payment returns the buyer to the same checkout to try again. An older event can still arrive as a retry; keep handling it if you already do. |
+| `checkout.canceled` | The buyer canceled the checkout with its own cancel button; the checkout ended unpaid. Events created before 7 December 2026 were also sent for a cancel on the payment provider's page. |
+| `checkout.expired` | The checkout expired unpaid; the checkout ended. Events created before 7 December 2026 were also sent when a single payment attempt expired. |
 | `one_off_product.update_submitted` | An update to a one-off product was submitted for review. |
 | `one_off_product.update_approved` | A submitted one-off product update was approved and applied. |
 | `one_off_product.update_rejected` | A submitted one-off product update was rejected. |
