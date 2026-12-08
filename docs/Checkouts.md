@@ -233,10 +233,10 @@ $checkouts = $vatly->checkouts->page('checkout_last_id', null, 25);
 
 | Status | Description |
 |--------|-------------|
-| `created` | Checkout is active, awaiting payment |
+| `created` | Checkout is active, awaiting payment. It stays `created` while the buyer retries after a canceled, failed or expired payment attempt. |
 | `paid` | Payment successful, order created |
-| `canceled` | Customer canceled the checkout |
-| `failed` | Payment failed |
+| `canceled` | Customer canceled the checkout with its own cancel button. Before the rollout on 7 December 2026 a cancel on the payment provider's page also set this status. |
+| `failed` | Historical only: the checkout's payment failed before the rollout on 7 December 2026. Since then a failed payment leaves the checkout `created` so the buyer can try again. |
 | `expired` | Checkout expired without completion |
 
 ---
@@ -254,6 +254,6 @@ The Checkout object provides convenient helper methods.
 $checkout->isCreated();  // true if status is 'created'
 $checkout->isPaid();     // true if status is 'paid'
 $checkout->isCanceled(); // true if status is 'canceled'
-$checkout->isFailed();   // true if status is 'failed'
+$checkout->isFailed();   // true if status is 'failed' (checkouts from before the rollout on 7 December 2026)
 $checkout->isExpired();  // true if status is 'expired'
 ```
