@@ -272,15 +272,15 @@ class VatlyApiClient
 
         $headers = array_merge($headers, $requestHeaders);
 
-        $response = $this->httpClient->send($httpMethod, $url, $headers, $httpBody);
-
-        // Only a mutation uses the key set with setIdempotencyKey(), so a GET
-        // in between leaves it for the next mutation.
-        if ($isMutation) {
-            $this->resetIdempotencyKey();
+        try {
+            return $this->httpClient->send($httpMethod, $url, $headers, $httpBody);
+        } finally {
+            // The key set with setIdempotencyKey() belongs to this one mutation,
+            // even when it fails; a GET in between leaves it for the next one.
+            if ($isMutation) {
+                $this->resetIdempotencyKey();
+            }
         }
-
-        return $response;
     }
 
     /**

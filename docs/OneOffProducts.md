@@ -14,7 +14,7 @@ Below you'll find all properties for the Vatly One-Off Product resource.
 | `name` | `string` | Display name of the product. |
 | `description` | `string \| null` | Description of the product. |
 | `basePrice` | `Money` | The price as a `Money` object — read `->value` (decimal string) and `->currency` (ISO 4217 code). |
-| `taxBehavior` | `string` | Whether `basePrice` is tax-`exclusive` (B2B; tax added at checkout) or tax-`inclusive` (B2C; price already includes tax). Immutable after creation. See `Vatly\API\Types\TaxBehavior`. |
+| `taxBehavior` | `string` | Whether `basePrice` is tax-`exclusive` (B2B; tax added at checkout) or tax-`inclusive` (B2C; price already includes tax). Changeable with an update until the product is first sold, fixed after that. See `Vatly\API\Types\TaxBehavior`. |
 | `productType` | `string` | Tax classification: `saas`, `ebook`, `digital_download`, `online_course` or `audiobook`. |
 | `testmode` | `bool` | Whether this is a test product. |
 | `status` | `string` | The status: `active` (purchasable), `pending` (awaiting approval), or `rejected`. |
@@ -49,7 +49,7 @@ you can trial checkout immediately.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `taxBehavior` | `string` | `exclusive` (default) or `inclusive`. Immutable after creation. |
+| `taxBehavior` | `string` | `exclusive` (default) or `inclusive`. Changeable with an update until the product is first sold, fixed after that. |
 
 
 

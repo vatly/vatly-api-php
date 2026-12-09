@@ -14,7 +14,7 @@ Below you'll find all properties for the Vatly Subscription Plan resource.
 | `name` | `string` | Display name of the plan. |
 | `description` | `string \| null` | Description of the plan. |
 | `basePrice` | `Money` | Price per interval as a `Money` object — read `->value` (decimal string) and `->currency` (ISO 4217 code). |
-| `taxBehavior` | `string` | Whether `basePrice` is tax-`exclusive` (B2B) or tax-`inclusive` (B2C). Immutable after creation. See `Vatly\API\Types\TaxBehavior`. |
+| `taxBehavior` | `string` | Whether `basePrice` is tax-`exclusive` (B2B) or tax-`inclusive` (B2C). Changeable with an update until the plan is first sold, fixed after that. See `Vatly\API\Types\TaxBehavior`. |
 | `interval` | `string` | Billing interval: `month` or `year`. Plans created before that restriction can still show `day` or `week`. |
 | `intervalCount` | `integer` | Number of intervals between billings. Always `1` for new plans; older plans can show another value. |
 | `productType` | `string` | Tax classification. Always `saas` for plans. |
@@ -52,7 +52,7 @@ checkouts; a plan created with a `test_` token is auto-approved (`active`).
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `taxBehavior` | `string` | `exclusive` (default) or `inclusive`. Immutable after creation. |
+| `taxBehavior` | `string` | `exclusive` (default) or `inclusive`. Changeable with an update until the plan is first sold, fixed after that. |
 
 
 

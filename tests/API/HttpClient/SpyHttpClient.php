@@ -13,6 +13,8 @@ class SpyHttpClient implements HttpClientInterface
 
     protected array $sendReturnCollection = [];
 
+    protected ?\Throwable $sendThrows = null;
+
     public function send(
         string $httpMethod,
         string $url,
@@ -25,6 +27,13 @@ class SpyHttpClient implements HttpClientInterface
         }
 
         $this->recordSend($httpMethod, $url, $headers, $httpBody);
+
+        if ($this->sendThrows !== null) {
+            $exception = $this->sendThrows;
+            $this->sendThrows = null;
+
+            throw $exception;
+        }
 
         return $this->sendReturn;
     }
@@ -44,6 +53,13 @@ class SpyHttpClient implements HttpClientInterface
             throw new \InvalidArgumentException('Value must be an object or array.');
         }
         $this->sendReturn = $value;
+
+        return $this;
+    }
+
+    public function setSendThrowsOnce(\Throwable $exception): self
+    {
+        $this->sendThrows = $exception;
 
         return $this;
     }

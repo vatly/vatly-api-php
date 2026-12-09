@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Vatly\Tests\API;
 
+use Vatly\API\Exceptions\ApiException;
 use Vatly\API\HttpClient\Idempotency\DefaultIdempotencyKeyGenerator;
 use Vatly\API\VatlyApiClient;
 use Vatly\Tests\BaseTestCase;
@@ -72,6 +73,28 @@ class VatlyApiClientIdempotencyTest extends BaseTestCase
 
         $this->assertSame('refund-order-123', $this->httpClient->lastSentHeaders()['Idempotency-Key']);
         $this->assertNull($this->client->getIdempotencyKey());
+    }
+
+    /** @test */
+    public function manual_key_is_used_up_by_a_failed_mutation()
+    {
+        $this->client->setIdempotencyKey('refund-order-123');
+
+        $this->httpClient->setSendThrowsOnce(new ApiException('Vatly is unavailable.'));
+
+        try {
+            $this->client->performHttpCall(VatlyApiClient::HTTP_POST, 'orders/order_123/refunds', '{}');
+            $this->fail('Expected an ApiException.');
+        } catch (ApiException $exception) {
+            $this->assertSame('refund-order-123', $this->httpClient->lastSentHeaders()['Idempotency-Key']);
+        }
+
+        $this->assertNull($this->client->getIdempotencyKey());
+
+        $this->httpClient->setSendReturnObjectFromArray(['id' => 'customer_123', 'resource' => 'customer']);
+        $this->client->performHttpCall(VatlyApiClient::HTTP_POST, 'customers', '{}');
+
+        $this->assertSame('fake-idempotency-key', $this->httpClient->lastSentHeaders()['Idempotency-Key']);
     }
 
     /** @test */

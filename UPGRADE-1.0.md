@@ -11,7 +11,8 @@ This lists what to change when you upgrade from v0.1.0-alpha.38 or earlier. Each
 ## Client
 
 - Remove calls to `setApiVersion()` and `performHttpCallToFullUrl()`. Use the endpoints; `performHttpCall()` is `@internal` ([alpha.39](CHANGELOG.md#v010-alpha39), unreleased).
-- With the idempotency key generator cleared, a mutation whose connection closed without a response throws instead of being resent (unreleased, see the CHANGELOG).
+- With the idempotency key generator cleared, a mutation that may have reached Vatly throws instead of being resent (unreleased, see the CHANGELOG).
+- A key set with `setIdempotencyKey()` is used up by the next mutation even when it fails; set it again to retry (unreleased, see the CHANGELOG).
 - A custom HTTP client implements `send()` and `versionString()`. To support debugging, it also implements `DebuggableHttpClientInterface`; drop `supportsDebugging()` ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
 - A `CurlHttpClient` subclass that overrides `parseResponseBody()` takes the response headers as its third argument ([alpha.39](CHANGELOG.md#v010-alpha39)).
 

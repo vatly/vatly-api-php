@@ -71,12 +71,12 @@ header('Location: ' . $checkout->links->checkoutUrl->href);
 The SDK automatically adds an `Idempotency-Key` header to every `POST`, `PATCH` and `DELETE` request.
 This is enabled by default, so checkout creation, refunds, subscription updates and cancellations are already protected without extra configuration.
 
-`GET` requests do not include an idempotency header. When a connection drops before Vatly answers, the SDK resends a request only if it is a `GET` or carries an `Idempotency-Key`, so a disabled generator never sends a mutation twice.
+`GET` requests do not include an idempotency header. When a connection drops or times out after the request may have reached Vatly, the SDK resends it only if it is a `GET` or carries an `Idempotency-Key`, so a disabled generator never sends a mutation twice.
 
 ### Override the next mutating request
 
 Use `setIdempotencyKey()` when you want to supply the key yourself.
-The value is used for the next `POST`, `PATCH` or `DELETE` request and then cleared automatically. A `GET` in between doesn't use it up.
+The value is used for the next `POST`, `PATCH` or `DELETE` request and then cleared automatically, also when that request fails: to retry it, set the same key again. A `GET` in between doesn't use it up.
 
 ```php
 $vatly->setIdempotencyKey('checkout-create-123');
@@ -259,5 +259,4 @@ A webhook event the SDK doesn't type yet arrives as `UnsupportedWebhookReceived`
 ## Requirements
 
 - PHP 8.1+
-- cURL extension
-- JSON extension
+- The `bcmath`, `ctype`, `curl`, `intl`, `json` and `openssl` extensions

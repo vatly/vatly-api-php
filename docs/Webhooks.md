@@ -22,7 +22,7 @@ The `eventName` field on a delivery identifies what happened. See [`Vatly\API\Ty
 | `subscription.canceled_with_grace_period` | Subscription was canceled, customer keeps access until the period ends. `object` carries `cancellationReason` (`customer_request` or `merchant_request`). |
 | `subscription.cancellation_grace_period_completed` | Grace period after cancellation ended. |
 | `subscription.resumed` | A canceled subscription was resumed during its grace period. |
-| `subscription.updated` | A subscription changed immediately (plan, price, interval or quantity). `object` is the subscription with its new values. |
+| `subscription.updated` | A subscription changed. `object` is the subscription with its new values, and the envelope's `reason` says why: `updated_immediately` (a plan, price, interval or quantity change took effect right away), `updated_on_renewal` (a scheduled change took effect at a renewal) or `renewed` (a renewal payment was confirmed). `SubscriptionUpdated->reason` carries it; see `Vatly\API\Types\SubscriptionUpdateReason`. More reasons may be added. |
 | `subscription.update_scheduled` | A change was scheduled for the next billing cycle. `object` is the subscription's current state; the target values are in `object.scheduledUpdate` (`subscriptionPlanId`, `name`, `description`, `basePrice`, `quantity`, `interval`, `intervalCount`, `effectiveAt`). |
 | `checkout.paid` | Checkout was paid successfully. |
 | `checkout.failed` | Legacy: not created for payment attempts since the rollout on 7 December 2026, because a failed payment returns the buyer to the same checkout to try again. An older event can still arrive as a retry; keep handling it if you already do. |

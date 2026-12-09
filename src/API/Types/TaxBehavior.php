@@ -5,7 +5,8 @@ namespace Vatly\API\Types;
 /**
  * Whether a product's or plan's `basePrice` is tax-exclusive or tax-inclusive.
  *
- * Immutable after the product/plan is created. A checkout may not mix products
+ * Changeable with an update until the product or plan is first sold, fixed
+ * after that. A checkout may not mix products
  * with different `taxBehavior` values.
  */
 class TaxBehavior
