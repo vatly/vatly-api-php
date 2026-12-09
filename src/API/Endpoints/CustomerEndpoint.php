@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Vatly\API\Endpoints;
 
 use Vatly\API\Exceptions\ApiException;
-use Vatly\API\Resources\BaseResourcePage;
 use Vatly\API\Resources\Customer;
 use Vatly\API\Resources\CustomerCollection;
 use Vatly\API\Resources\Links\PaginationLinks;
@@ -71,7 +70,7 @@ class CustomerEndpoint extends BaseEndpoint
      *
      * @throws ApiException
      */
-    public function listByEmail(string $email, array $parameters = []): BaseResourcePage
+    public function listByEmail(string $email, array $parameters = []): CustomerCollection
     {
         return $this->rest_list(null, null, null, array_merge($parameters, ['email' => $email]));
     }

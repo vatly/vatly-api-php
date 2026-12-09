@@ -14,7 +14,7 @@ Below you'll find all properties for the Vatly Order resource.
 | `resource` | `string` | Always `order`. |
 | `customerId` | `string \| null` | The customer ID, or `null` for orders with no associated customer. |
 | `status` | `string` | The order status (see [Order statuses](#order-statuses)). |
-| `cancellationReason` | `string \| null` | Why the order was canceled: `payment_failure` when payment recovery for this unpaid order was exhausted. `null` unless the status is `canceled`, and `null` for orders canceled before this field existed. |
+| `cancellationReason` | `string \| null` | Why the order was canceled: `payment_failure` when payment recovery for this unpaid order was exhausted, or `subscription_canceled` when every subscription an unstarted renewal order would bill has ended (`CancellationReason::PAYMENT_FAILURE`, `CancellationReason::SUBSCRIPTION_CANCELED`). More values may be added. `null` unless the status is `canceled`, and `null` for orders canceled before this field existed. |
 | `total` | `Money` | Total amount including taxes. |
 | `subtotal` | `Money` | Subtotal amount before taxes. |
 | `reversedSubtotal` | `Money` | Amount of the captured payment returned to the customer, before taxes, via refund or chargeback (settled). |

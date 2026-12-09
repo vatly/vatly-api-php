@@ -215,7 +215,7 @@ info:
     |--------|-------------|
     | 400 | Bad Request - Invalid request format |
     | 401 | Unauthorized - Missing or invalid token |
-    | 403 | Forbidden - Valid token without permission for this operation |
+    | 403 | Forbidden - Valid token without permission for this operation; a suspended account has `code: account_suspended` |
     | 404 | Not Found - Resource doesn't exist |
     | 409 | Conflict - idempotency mismatch, request still in progress, outcome unknown, or concurrent write |
     | 422 | Unprocessable Entity - Validation failed |
@@ -852,6 +852,135 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         default:
           $ref: '#/components/responses/UnexpectedError'
+  /customers/{customerId}/orders:
+    get:
+      operationId: listCustomerOrders
+      summary: List customer orders
+      description: |
+        Returns a paginated list of a customer's orders, newest first, in all
+        statuses. Results are filtered by the testmode and storefront determined
+        from the API token. An unknown customer id returns an empty list.
+      tags:
+        - Customers
+        - Orders
+      parameters:
+        - $ref: '#/components/parameters/customerId'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/startingAfter'
+        - $ref: '#/components/parameters/endingBefore'
+      responses:
+        '200':
+          description: List of the customer's orders
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - count
+                  - links
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  count:
+                    type: integer
+                    description: Number of items in the current page
+                    example: 1
+                  links:
+                    $ref: '#/components/schemas/PaginationLinks'
+              example:
+                data:
+                  - id: order_Hn5xWqVfKm8RjTgYbUcP
+                    resource: order
+                    customerId: customer_Xk9pQrSvWm4NjLhYbUcP
+                    testmode: false
+                    metadata: {}
+                    paymentMethod: ideal
+                    createdAt: '2024-01-15T10:30:00Z'
+                    status: paid
+                    invoiceNumber: INV-2024-0001
+                    total:
+                      value: '35.09'
+                      currency: EUR
+                    subtotal:
+                      value: '29.00'
+                      currency: EUR
+                    reversedSubtotal:
+                      value: '0.00'
+                      currency: EUR
+                    refundableSubtotal:
+                      value: '29.00'
+                      currency: EUR
+                    taxSummary:
+                      - taxRate:
+                          name: VAT
+                          percentage: 21
+                          taxablePercentage: 100
+                        amount:
+                          value: '6.09'
+                          currency: EUR
+                    lines:
+                      - id: order_item_Mn6xBtPvKw2RjTgYcZaE
+                        resource: orderline
+                        discounts: []
+                        description: Pro Monthly Subscription
+                        quantity: 1
+                        basePrice:
+                          value: '29.00'
+                          currency: EUR
+                        total:
+                          value: '35.09'
+                          currency: EUR
+                        subtotal:
+                          value: '29.00'
+                          currency: EUR
+                        taxes:
+                          - taxRate:
+                              name: VAT
+                              percentage: 21
+                              taxablePercentage: 100
+                            amount:
+                              value: '6.09'
+                              currency: EUR
+                        productType: subscription
+                        productId: subscription_Hn5xWqVfKm8RjTgYbUcP
+                    discounts: []
+                    customerDetails:
+                      fullName: John Doe
+                      companyName: Acme Corp
+                      streetAndNumber: 123 Main Street
+                      city: Berlin
+                      postalCode: '10115'
+                      country: DE
+                      email: john@acme.com
+                    links:
+                      self:
+                        href: https://api.vatly.com/v1/orders/order_Hn5xWqVfKm8RjTgYbUcP
+                        type: application/json
+                      customer:
+                        href: https://api.vatly.com/v1/customers/customer_Xk9pQrSvWm4NjLhYbUcP
+                        type: application/json
+                      customerInvoice:
+                        href: https://vatly.com/invoices/order_Hn5xWqVfKm8RjTgYbUcP
+                        type: text/html
+                count: 1
+                links:
+                  self:
+                    href: https://api.vatly.com/v1/customers/customer_Xk9pQrSvWm4NjLhYbUcP/orders
+                    type: application/json
+                  next: null
+                  prev: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
   /customers/{customerId}/portal-sessions:
     post:
       operationId: createCustomerPortalSession
@@ -879,6 +1008,12 @@ paths:
         a portal link for another storefront, and the request body cannot override
         `testmode`. For a merchant with multiple storefronts, each API token
         issues portal links for its own storefront.
+
+        While your account is suspended, a session opened from such a link, even one
+        issued before the suspension, is read-only: it shows invoices and
+        subscriptions but can't cancel, resume or update payment details. In live
+        mode the page offers the customer a way to sign out and sign in with their
+        own email address, which still lets them cancel or resume.
 
         Portal sessions are available only for customers that are active, not
         archived, have a usable email address, belong to the authenticated API
@@ -2107,7 +2242,8 @@ paths:
         It does not change the VAT number, postal code or country, which decide the tax charged.
 
         The link is valid for 72 hours and can be sent to the customer
-        to self-service correct their invoice.
+        to self-service correct their invoice. While your account is suspended,
+        it opens the invoice read-only.
 
         **Use cases:**
         - Customer needs to correct the name or billing address
@@ -4624,6 +4760,8 @@ webhooks:
         An order was canceled. `object` is the Order. When payment recovery for
         an unpaid order is exhausted, the order is canceled and carries
         `cancellationReason: payment_failure`.
+        An unstarted renewal order whose subscriptions have all ended carries
+        `cancellationReason: subscription_canceled`.
       tags:
         - Webhook Events
       parameters:
@@ -4880,7 +5018,10 @@ webhooks:
           `subscription.update_scheduled`) took effect at a renewal. Sent at
           renewal time, before the renewal is paid.
         - `renewed`: a renewal payment was confirmed, so `renewedAt` and
-          `renewedUntil` moved. Sent once per renewal.
+          `renewedUntil` moved. Sent once per renewal. A payment that settles
+          after the subscription ended sends `order.paid`, but does not report
+          the subscription as renewed. Any automatic refund sends the usual
+          refund events.
 
         A renewal that applies a scheduled change therefore sends two events:
         `updated_on_renewal` at renewal, then `renewed` once it is paid. Each has
@@ -5454,12 +5595,22 @@ components:
         Forbidden - The API key is valid but may not perform this operation.
         Common causes:
         - Attempting live operations on a merchant account without live mode
+        - The merchant account has been suspended: the body then has
+          `code: account_suspended`, for live and test keys alike
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
-          example:
-            message: Live mode is not enabled on this merchant account.
+          examples:
+            liveModeNotEnabled:
+              summary: Live key on an account without live mode
+              value:
+                message: Live mode is not enabled on this merchant account.
+            accountSuspended:
+              summary: Suspended merchant account
+              value:
+                message: This merchant account has been suspended. Contact hello@vatly.com for help.
+                code: account_suspended
     ValidationFailed:
       description: |
         Unprocessable Entity - The request was well-formed but contained validation errors.
@@ -5892,12 +6043,16 @@ components:
             Machine-readable error code, present on errors a client may want to
             handle on its own. Treat unknown values as forward-compatible
             additions. Values include:
+            - `account_suspended` (403): the merchant account behind this API
+              key has been suspended. Every request with its live and test keys
+              gets this answer until Vatly support lifts the suspension; retrying
+              does not help. The message names the support address.
             - `service_unavailable` (503): Vatly could not handle the request
               just now. It is answered before the request is processed: nothing
               was done, nothing is stored under its `Idempotency-Key`, and
               retrying the same request with the same key after `Retry-After` is
-              safe.
-          example: service_unavailable
+              safe. It never means the account was suspended.
+          example: account_suspended
         details:
           type: object
           description: |
@@ -6127,6 +6282,33 @@ components:
           example: 14
         metadata:
           $ref: '#/components/schemas/Metadata'
+        discounts:
+          type:
+            - array
+            - 'null'
+          description: |
+            Discounts on this product alone. At most one entry for now; a second
+            returns a `422`. A percentage is taken of the product's line (price ×
+            quantity), and a fixed `amount` is taken off the whole line, not off
+            each unit. A fixed amount must be below the line's amount, on the
+            product's own price basis.
+
+            It reduces the product's first payment only; renewals are charged the
+            full price. On a subscription on trial, that is its first payment
+            after the trial. A product priced at 0 cannot take a discount.
+
+            Product discounts apply first. The checkout's own `discounts` then
+            apply to what they leave: €10.00 off a €100.00 product and then 10%
+            off the checkout charges €81.00.
+
+            The resulting order line lists the discount under `discounts`, and
+            the order lists it with the others.
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/CheckoutDiscount'
+          example:
+            - description: Launch offer
+              percentage: 10
     CreateCheckoutRequest:
       type: object
       description: Request body for creating a new checkout
@@ -6232,6 +6414,11 @@ components:
             size would be, keeping at least the smallest unit payable today. On
             tax-inclusive prices a fixed amount includes taxes, on today's lines
             and on the first payment after a trial alike.
+
+            With discounts on its products (`products[].discounts`), those apply
+            first and this discount applies to what they leave, spread over each
+            product's remaining amount. A fixed amount must then be below that
+            remaining subtotal.
 
             The resulting order and its lines list the discount under `discounts`.
           maxItems: 1
@@ -6897,8 +7084,10 @@ components:
             Why the order was canceled. Null unless the status is `canceled`, and null
             for orders canceled before this field existed.
             - `payment_failure` - Payment recovery for this unpaid order was exhausted
+            - `subscription_canceled` - All subscriptions billed by this unstarted renewal order ended
           enum:
             - payment_failure
+            - subscription_canceled
             - null
           example: null
         invoiceNumber:
@@ -8368,6 +8557,90 @@ components:
             returns `422`. Creating with a known address is a recovery; moving one
             customer onto another's address is a conflict.
           example: new.email@example.com
+    TaxSummaryRate:
+      type: object
+      description: Simplified tax rate information
+      required:
+        - name
+        - percentage
+        - taxablePercentage
+      properties:
+        name:
+          type: string
+          description: Human-readable name of the tax rate
+          example: VAT
+        percentage:
+          type: number
+          description: Tax rate percentage
+          example: 21
+        taxablePercentage:
+          type: number
+          description: Percentage of the amount that is taxable
+          example: 100
+    TaxSummaryItem:
+      type: object
+      description: A single tax rate entry with its calculated amount
+      required:
+        - taxRate
+        - amount
+      properties:
+        taxRate:
+          $ref: '#/components/schemas/TaxSummaryRate'
+        amount:
+          $ref: '#/components/schemas/Money'
+          description: Tax amount for this rate
+    Discount:
+      type: object
+      description: |
+        A discount applied to an order. Amounts exclude taxes; the line's `taxes`
+        already reflect the discount.
+      required:
+        - id
+        - description
+        - discountType
+        - percentage
+        - amount
+      additionalProperties: false
+      properties:
+        id:
+          type:
+            - string
+            - 'null'
+          description: |
+            Identifies this discount on this order. Every line's share of a
+            discount and the order's entry for it carry the same id. It names one
+            application, not a reusable coupon: every order, and every subscription
+            renewal, gets new ids. `null` only on discounts applied before ids were
+            introduced.
+          example: discount_KKYYk6SohKNdSqKyHAzZJ2
+        description:
+          type:
+            - string
+            - 'null'
+          description: The label sent with the discount, if any.
+          example: Black Friday
+        discountType:
+          type:
+            - string
+            - 'null'
+          description: |
+            How the discount is defined: `percentage` or `fixed_amount`. More
+            values may be added; treat an unknown value as a discount of an
+            unknown kind. `null` only on discounts applied before it was recorded.
+          example: percentage
+        percentage:
+          type:
+            - string
+            - 'null'
+          description: |
+            The percentage taken off, as a decimal string, for a `percentage`
+            discount. `null` for a `fixed_amount` discount.
+          example: '20.00'
+        amount:
+          $ref: '#/components/schemas/Money'
+          description: |
+            The amount taken off, excluding taxes, also when the products' prices
+            include them: €10.00 off a €121.00 price at a 21% tax rate reads 8.26.
     CreatePortalSessionRequest:
       type: object
       description: |
@@ -8539,90 +8812,6 @@ components:
             - exclusive
             - inclusive
           example: inclusive
-    TaxSummaryRate:
-      type: object
-      description: Simplified tax rate information
-      required:
-        - name
-        - percentage
-        - taxablePercentage
-      properties:
-        name:
-          type: string
-          description: Human-readable name of the tax rate
-          example: VAT
-        percentage:
-          type: number
-          description: Tax rate percentage
-          example: 21
-        taxablePercentage:
-          type: number
-          description: Percentage of the amount that is taxable
-          example: 100
-    TaxSummaryItem:
-      type: object
-      description: A single tax rate entry with its calculated amount
-      required:
-        - taxRate
-        - amount
-      properties:
-        taxRate:
-          $ref: '#/components/schemas/TaxSummaryRate'
-        amount:
-          $ref: '#/components/schemas/Money'
-          description: Tax amount for this rate
-    Discount:
-      type: object
-      description: |
-        A discount applied to an order. Amounts exclude taxes; the line's `taxes`
-        already reflect the discount.
-      required:
-        - id
-        - description
-        - discountType
-        - percentage
-        - amount
-      additionalProperties: false
-      properties:
-        id:
-          type:
-            - string
-            - 'null'
-          description: |
-            Identifies this discount on this order. Every line's share of a
-            discount and the order's entry for it carry the same id. It names one
-            application, not a reusable coupon: every order, and every subscription
-            renewal, gets new ids. `null` only on discounts applied before ids were
-            introduced.
-          example: discount_KKYYk6SohKNdSqKyHAzZJ2
-        description:
-          type:
-            - string
-            - 'null'
-          description: The label sent with the discount, if any.
-          example: Black Friday
-        discountType:
-          type:
-            - string
-            - 'null'
-          description: |
-            How the discount is defined: `percentage` or `fixed_amount`. More
-            values may be added; treat an unknown value as a discount of an
-            unknown kind. `null` only on discounts applied before it was recorded.
-          example: percentage
-        percentage:
-          type:
-            - string
-            - 'null'
-          description: |
-            The percentage taken off, as a decimal string, for a `percentage`
-            discount. `null` for a `fixed_amount` discount.
-          example: '20.00'
-        amount:
-          $ref: '#/components/schemas/Money'
-          description: |
-            The amount taken off, excluding taxes, also when the products' prices
-            include them: €10.00 off a €121.00 price at a 21% tax rate reads 8.26.
     RefundItem:
       type: object
       description: An item to refund from an order

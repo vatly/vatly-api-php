@@ -68,15 +68,15 @@ header('Location: ' . $checkout->links->checkoutUrl->href);
 
 ## Idempotency
 
-The SDK automatically adds an `Idempotency-Key` header to every `POST` and `PATCH` request.
-This is enabled by default, so checkout creation and subscription updates are already protected without extra configuration.
+The SDK automatically adds an `Idempotency-Key` header to every `POST`, `PATCH` and `DELETE` request.
+This is enabled by default, so checkout creation, refunds, subscription updates and cancellations are already protected without extra configuration.
 
-`GET` and `DELETE` requests do not include an idempotency header.
+`GET` requests do not include an idempotency header. When a connection drops or times out after the request may have reached Vatly, the SDK resends it only if it is a `GET` or carries an `Idempotency-Key`, so a disabled generator never sends a mutation twice.
 
 ### Override the next mutating request
 
 Use `setIdempotencyKey()` when you want to supply the key yourself.
-The value is used for the next `POST` or `PATCH` request and then cleared automatically.
+The value is used for the next `POST`, `PATCH` or `DELETE` request and then cleared automatically, also when that request fails: to retry it, set the same key again. A `GET` in between doesn't use it up.
 
 ```php
 $vatly->setIdempotencyKey('checkout-create-123');
@@ -183,6 +183,8 @@ $vatly->addVersionString('acme/vatly-shop-plugin/1.4.0');
 
 Every exception the SDK throws implements `Vatly\API\Exceptions\VatlyException`, so one `catch` covers API errors and webhook signature failures.
 
+An argument the SDK refuses before sending anything, such as an order ID with the wrong prefix or a webhook payload that is not valid JSON, throws `Vatly\API\Exceptions\InvalidArgumentException`. It extends PHP's `InvalidArgumentException`, so existing catches keep working.
+
 When the API answers with an error, the SDK throws an `ApiException`, or the subclass for the HTTP status:
 
 | Status | Exception | When |
@@ -257,5 +259,4 @@ A webhook event the SDK doesn't type yet arrives as `UnsupportedWebhookReceived`
 ## Requirements
 
 - PHP 8.1+
-- cURL extension
-- JSON extension
+- The `bcmath`, `ctype`, `curl`, `intl`, `json` and `openssl` extensions

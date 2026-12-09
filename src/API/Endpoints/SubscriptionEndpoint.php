@@ -2,8 +2,8 @@
 
 namespace Vatly\API\Endpoints;
 
-use InvalidArgumentException;
 use Vatly\API\Exceptions\ApiException;
+use Vatly\API\Exceptions\InvalidArgumentException;
 use Vatly\API\Resources\Customer;
 use Vatly\API\Resources\Links\PaginationLinks;
 use Vatly\API\Resources\Subscription;

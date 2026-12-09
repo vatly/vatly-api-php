@@ -4,6 +4,64 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+### Upgrading
+
+- **`Address::$countryCode` is removed.** The API never sends it, so it was always `''`. Read `country`:
+  ```php
+  // Before
+  $code = $subscription->billingAddress->countryCode;
+  // After
+  $code = $subscription->billingAddress->country;
+  ```
+  The constructor arguments after `region` move up one place, so code that builds an `Address` itself should pass named arguments.
+- **`BaseResourcePage::$data` is removed.** It was never filled, so reading it threw an `Error`. Iterate the page itself:
+  ```php
+  // Before
+  foreach ($orders->data as $order) { /* ... */ }
+  // After
+  foreach ($orders as $order) { /* ... */ }
+  ```
+- **`ext-ctype` is required.** The SDK already called `ctype_digit()` to read webhook signatures and `Retry-After` headers; without the extension those calls failed. Composer and `CompatibilityChecker` now check for it. Almost every PHP build includes it.
+- **`customers->listByEmail()` is declared to return `CustomerCollection`**, which it already returned. Only a subclass that overrides it needs the narrower return type:
+  ```php
+  // Before
+  public function listByEmail(string $email, array $parameters = []): BaseResourcePage
+  // After
+  public function listByEmail(string $email, array $parameters = []): CustomerCollection
+  ```
+- **A mutation without an `Idempotency-Key` is no longer resent when it may have reached Vatly.** When the connection closed before Vatly answered, or the request timed out after connecting, the SDK retried it as if it never arrived. A `GET`, or a mutation with a key (the default), is still retried. With the key generator cleared, such a request now throws `ApiException` instead of possibly running twice; check its outcome before retrying it yourself.
+- **A key set with `setIdempotencyKey()` is used up by the next mutation, also when it fails.** It used to stay set after a failed request and go out with the next, unrelated mutation. To retry a failed mutation under the same key, set it again:
+  ```php
+  // Before: the key stayed set after a failure
+  $vatly->setIdempotencyKey('refund-order-123');
+  try { $vatly->orderRefunds->createForOrderId($orderId, $data); } catch (ApiException $e) { /* retry */ }
+  // After: set it again before retrying
+  $vatly->setIdempotencyKey('refund-order-123');
+  $vatly->orderRefunds->createForOrderId($orderId, $data);
+  ```
+- `performHttpCall()` is `@internal`. Use the endpoints instead.
+
+### Added
+
+- **`customerOrders->pageForCustomerId()`** and **`Customer::orders()`** list one customer's orders, newest first (`GET /v1/customers/{customerId}/orders`).
+- **`SubscriptionUpdated->reason`** says why a `subscription.updated` webhook was sent: `renewed`, `updated_immediately` or `updated_on_renewal` (`Vatly\API\Types\SubscriptionUpdateReason`).
+- **`CancellationReason::SUBSCRIPTION_CANCELED`**: an unstarted renewal order is canceled with this reason when every subscription it would bill has ended.
+- **`Vatly\API\Exceptions\InvalidArgumentException`** for arguments the SDK refuses before sending a request, such as an order ID with the wrong prefix or a webhook payload that is not valid JSON. It extends PHP's `InvalidArgumentException` and implements `VatlyException`, so existing catches keep working and `catch (VatlyException $e)` now covers them too.
+
+### Fixed
+
+- **An idempotency key set with `setIdempotencyKey()` survives a `GET`.** Any request cleared it, so a `GET` between setting the key and the mutation sent the mutation with a generated key instead.
+- **Pages after the first have typed links.** `next()` and `previous()` returned pages whose `links` was a raw `stdClass` instead of `PaginationLinks`.
+
+### Docs
+
+- Checkouts: `products[].discounts`, a discount on one product, with how it combines with the checkout's own `discounts`. `billingAddress` no longer lists `email`, which the API doesn't accept and will reject.
+- Idempotency: `DELETE` requests carry an `Idempotency-Key` too, and a dropped connection resends only a `GET` or a request with a key.
+- `subscription.updated` is also sent when a renewal payment is confirmed or a scheduled change takes effect, not only for an immediate change.
+- `taxBehavior` can be changed with an update until the product or plan is first sold; it is not fixed at creation.
+- The requirements list every extension the SDK needs.
+- `openapi.yaml` is synced with the production spec.
+
 ## v0.1.0-alpha.45 - 2026-12-04
 
 ### Upgrading

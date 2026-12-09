@@ -9,6 +9,7 @@ use Vatly\API\Resources\OneOffProduct as ApiOneOffProduct;
 use Vatly\API\Resources\SubscriptionPlan as ApiSubscriptionPlan;
 use Vatly\API\Types\Discount;
 use Vatly\API\Types\DiscountType;
+use Vatly\API\Types\SubscriptionUpdateReason;
 use Vatly\API\Webhooks\Events\CheckoutCanceled;
 use Vatly\API\Webhooks\Events\CheckoutExpired;
 use Vatly\API\Webhooks\Events\CheckoutFailed;
@@ -305,6 +306,38 @@ class WebhookEventFactoryTest extends BaseTestCase
         $this->assertSame(5, $event->quantity);
         $this->assertSame('month', $event->interval);
         $this->assertSame(1, $event->intervalCount);
+        $this->assertNull($event->reason);
+    }
+
+    public function test_subscription_updated_carries_the_envelope_reason(): void
+    {
+        $object = $this->fatSubscription([
+            'id' => 'sub_123',
+            'customerId' => 'cus_456',
+            'subscriptionPlanId' => 'plan_123',
+            'name' => 'Pro Plan',
+            'quantity' => 1,
+            'basePrice' => ['value' => '9.99', 'currency' => 'EUR'],
+            'interval' => 'month',
+            'mandate' => null,
+        ]);
+        $webhook = new WebhookReceived(
+            id: 'webhook_event_sub_123',
+            resource: 'webhook_event',
+            eventName: 'subscription.updated',
+            entityType: 'subscription',
+            entityId: 'sub_123',
+            testmode: false,
+            createdAt: '2024-01-15T10:00:00Z',
+            object: $object,
+            rawPayload: ['eventName' => 'subscription.updated', 'reason' => 'renewed', 'object' => $object],
+        );
+
+        $event = $this->factory->createFromWebhook($webhook);
+
+        $this->assertInstanceOf(SubscriptionUpdated::class, $event);
+        $this->assertSame(SubscriptionUpdateReason::RENEWED, $event->reason);
+        $this->assertSame(SubscriptionUpdateReason::RENEWED, SubscriptionUpdated::fromWebhook($webhook)->reason);
     }
 
     public function test_it_creates_subscription_update_scheduled_event_from_webhook(): void

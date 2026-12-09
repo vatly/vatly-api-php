@@ -7,6 +7,7 @@ namespace Vatly\API;
 use Vatly\API\Endpoints\ChargebackEndpoint;
 use Vatly\API\Endpoints\CheckoutEndpoint;
 use Vatly\API\Endpoints\CustomerEndpoint;
+use Vatly\API\Endpoints\CustomerOrderEndpoint;
 use Vatly\API\Endpoints\CustomerSubscriptionEndpoint;
 use Vatly\API\Endpoints\OneOffProductEndpoint;
 use Vatly\API\Endpoints\OrderChargebackEndpoint;
@@ -82,6 +83,7 @@ class VatlyApiClient
 
     public CustomerEndpoint $customers;
     public CustomerSubscriptionEndpoint $customerSubscriptions;
+    public CustomerOrderEndpoint $customerOrders;
     public ChargebackEndpoint $chargebacks;
     public OrderChargebackEndpoint $orderChargebacks;
     public RefundEndpoint $refunds;
@@ -129,6 +131,7 @@ class VatlyApiClient
         $this->orderRefunds = new OrderRefundEndpoint($this);
         $this->subscriptions = new SubscriptionEndpoint($this);
         $this->customerSubscriptions = new CustomerSubscriptionEndpoint($this);
+        $this->customerOrders = new CustomerOrderEndpoint($this);
         $this->testHelpers = new TestHelpersEndpoint($this);
         $this->webhookEvents = new WebhookEventEndpoint($this);
         $this->webhookEndpoints = new WebhookEndpointEndpoint($this);
@@ -210,6 +213,8 @@ class VatlyApiClient
     /**
      * Perform a http call. This method is used by the resource specific classes.
      *
+     * @internal Use the endpoints instead; not covered by semver.
+     *
      * @param string $httpMethod
      * @param string $apiMethod
      * @param string|null $httpBody
@@ -251,7 +256,9 @@ class VatlyApiClient
         // dedupes for. The API accepts the header on POST/PATCH/PUT/DELETE;
         // PUT isn't enumerated here because no spec
         // endpoint uses it today and CurlHttpClient doesn't wire it up.
-        if (in_array($httpMethod, [self::HTTP_POST, self::HTTP_PATCH, self::HTTP_DELETE])) {
+        $isMutation = in_array($httpMethod, [self::HTTP_POST, self::HTTP_PATCH, self::HTTP_DELETE], true);
+
+        if ($isMutation) {
             $idempotencyKey = $this->idempotencyKey;
 
             if ($idempotencyKey === null && $this->idempotencyKeyGenerator !== null) {
@@ -265,11 +272,15 @@ class VatlyApiClient
 
         $headers = array_merge($headers, $requestHeaders);
 
-        $response = $this->httpClient->send($httpMethod, $url, $headers, $httpBody);
-
-        $this->resetIdempotencyKey();
-
-        return $response;
+        try {
+            return $this->httpClient->send($httpMethod, $url, $headers, $httpBody);
+        } finally {
+            // The key set with setIdempotencyKey() belongs to this one mutation,
+            // even when it fails; a GET in between leaves it for the next one.
+            if ($isMutation) {
+                $this->resetIdempotencyKey();
+            }
+        }
     }
 
     /**

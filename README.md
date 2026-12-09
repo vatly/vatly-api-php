@@ -53,7 +53,7 @@ $checkout = $vatly->checkouts->create([
 ]);
 ```
 
-To set a custom key for the next mutating request, use `setIdempotencyKey()`. The manual key is cleared after the request is sent.
+To set a custom key for the next mutating request, use `setIdempotencyKey()`. That request uses the key up, even when it fails; to retry it, set the same key again. A `GET` in between doesn't use it.
 
 ```php
 $vatly->setIdempotencyKey('checkout-create-123');

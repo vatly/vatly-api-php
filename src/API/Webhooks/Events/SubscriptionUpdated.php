@@ -6,14 +6,16 @@ namespace Vatly\API\Webhooks\Events;
 
 use Vatly\API\Resources\Subscription as ApiSubscription;
 use Vatly\API\Types\Money;
+use Vatly\API\Types\SubscriptionUpdateReason;
 use Vatly\API\Types\WebhookEventName;
 use Vatly\API\Webhooks\Concerns\ExposesWebhookPayload;
 use Vatly\API\Webhooks\WebhookEventInterface;
 
 /**
- * Event representing a subscription that changed **immediately** at Vatly — a
- * plan, price, interval or quantity change applied right away (not deferred to
- * the next cycle; that is {@see SubscriptionUpdateScheduled}).
+ * Event representing a subscription that changed at Vatly. `reason` says why
+ * (see {@see SubscriptionUpdateReason}): a plan, price, interval or quantity
+ * change took effect immediately or at a renewal, or a renewal payment was
+ * confirmed. A change scheduled for later is {@see SubscriptionUpdateScheduled}.
  *
  * The webhook `object` is the subscription carrying its new values, so the
  * factory hydrates the api-php resource straight from the signed payload and
@@ -45,6 +47,11 @@ class SubscriptionUpdated implements WebhookEventInterface
         public readonly string $interval,
         public readonly int $intervalCount,
         public readonly bool $testmode,
+        /**
+         * Why the webhook was sent, a {@see SubscriptionUpdateReason} value, or
+         * `null` on events sent before Vatly added it.
+         */
+        public readonly ?string $reason = null,
     ) {
         //
     }
@@ -52,7 +59,7 @@ class SubscriptionUpdated implements WebhookEventInterface
     /**
      * Build from the api-php resource hydrated from the signed webhook payload.
      */
-    public static function fromApiSubscription(ApiSubscription $subscription): self
+    public static function fromApiSubscription(ApiSubscription $subscription, ?string $reason = null): self
     {
         return new self(
             customerId: $subscription->customerId ?? '',
@@ -65,6 +72,7 @@ class SubscriptionUpdated implements WebhookEventInterface
             interval: $subscription->interval,
             intervalCount: $subscription->intervalCount,
             testmode: $subscription->testmode,
+            reason: $reason,
         );
     }
 
@@ -84,6 +92,17 @@ class SubscriptionUpdated implements WebhookEventInterface
             interval: $webhook->object['interval'],
             intervalCount: (int) $webhook->object['intervalCount'],
             testmode: $webhook->testmode,
+            reason: self::reasonFrom($webhook),
         ), $webhook);
+    }
+
+    /**
+     * @internal Used by WebhookEventFactory.
+     */
+    public static function reasonFrom(WebhookReceived $webhook): ?string
+    {
+        $reason = $webhook->getRawPayload()['reason'] ?? null;
+
+        return is_string($reason) ? $reason : null;
     }
 }

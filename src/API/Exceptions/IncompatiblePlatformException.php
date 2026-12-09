@@ -13,4 +13,5 @@ class IncompatiblePlatformException extends ApiException
     public const INCOMPATIBLE_BCMATH_EXTENSION = 4000;
     public const INCOMPATIBLE_INTL_EXTENSION = 5000;
     public const INCOMPATIBLE_OPENSSL_EXTENSION = 6000;
+    public const INCOMPATIBLE_CTYPE_EXTENSION = 7000;
 }

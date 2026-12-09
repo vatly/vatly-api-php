@@ -61,6 +61,16 @@ class Customer extends BaseResource
     }
 
     /**
+     * The first page of this customer's orders, newest first.
+     *
+     * @throws ApiException
+     */
+    public function orders(): OrderCollection
+    {
+        return $this->apiClient->customerOrders->pageForCustomerId($this->id);
+    }
+
+    /**
      * @throws ApiException
      */
     public function subscription(string $subscriptionId, array $parameters = []): Subscription

@@ -19,10 +19,20 @@ class CompatibilityCheckerTest extends TestCase
 
     public function test_required_extensions_mirror_composer_require(): void
     {
-        $this->assertSame(
-            ['bcmath', 'curl', 'intl', 'openssl', 'json'],
-            array_keys(CompatibilityChecker::REQUIRED_EXTENSIONS),
-        );
+        $composer = json_decode((string) file_get_contents(__DIR__ . '/../../composer.json'), true);
+        $composerExtensions = [];
+
+        foreach (array_keys($composer['require']) as $package) {
+            if (str_starts_with($package, 'ext-')) {
+                $composerExtensions[] = substr($package, 4);
+            }
+        }
+
+        $checkedExtensions = array_keys(CompatibilityChecker::REQUIRED_EXTENSIONS);
+        sort($composerExtensions);
+        sort($checkedExtensions);
+
+        $this->assertSame($composerExtensions, $checkedExtensions);
     }
 
     public function test_it_passes_on_a_fully_compatible_platform(): void
@@ -83,6 +93,7 @@ class CompatibilityCheckerTest extends TestCase
     {
         return [
             'bcmath' => ['bcmath', IncompatiblePlatformException::INCOMPATIBLE_BCMATH_EXTENSION],
+            'ctype' => ['ctype', IncompatiblePlatformException::INCOMPATIBLE_CTYPE_EXTENSION],
             'curl' => ['curl', IncompatiblePlatformException::INCOMPATIBLE_CURL_EXTENSION],
             'intl' => ['intl', IncompatiblePlatformException::INCOMPATIBLE_INTL_EXTENSION],
             'openssl' => ['openssl', IncompatiblePlatformException::INCOMPATIBLE_OPENSSL_EXTENSION],

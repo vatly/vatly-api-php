@@ -49,7 +49,7 @@ Create a new hosted checkout for your customer.
 | Name | Type | Description |
 | --- | --- | --- |
 | `customerId` | `string` | Existing customer ID to associate with this checkout. |
-| `billingAddress` | `array` | Editable prefill for the billing address fields on the hosted checkout (`fullName`, `companyName`, `taxId`, `streetAndNumber`, `streetAdditional`, `city`, `region`, `postalCode`, `country`, `email`). A supplied `country` takes precedence over the shopper's IP address for determining their country. A supplied `taxId` is only a prefill, and is not registered until the buyer submits the checkout. |
+| `billingAddress` | `array` | Editable prefill for the billing address fields on the hosted checkout (`fullName`, `companyName`, `taxId`, `streetAndNumber`, `streetAdditional`, `city`, `region`, `postalCode`, `country`). Send only these fields; Vatly will start rejecting other fields with `422`. A supplied `country` takes precedence over the shopper's IP address for determining their country. A supplied `taxId` is only a prefill, and is not registered until the buyer submits the checkout. |
 | `metadata` | `array \| null` | Your custom metadata: string values only, at most 50 keys, keys up to 40 characters and values up to 500 characters (anything else returns `422`). `null` is the same as leaving it out. |
 | `locale` | `string` | Language to present the hosted checkout in — set this when you already know the customer's language. Accepts a bare language code (`de`), a BCP 47 tag (`de-AT`), or a POSIX/ISO 15897 locale (`de_DE`); all three fold to the language. Supported: `en`, `de`, `fr`, `nl`, `es`, `it`, `pt`, `pl`, `cs`, `ca`, `da`, `el`, `fi`, `hu`, `is`, `lt`, `lv`, `nb`, `sk`, `sl`, `sv`, `tr` (anything else returns `422`). Norwegian is served as `nb`; `no` and `nn` fold to it. Omit (or `null`) to detect the language from the shopper's `Accept-Language` header, falling back to English. The response echoes back the folded language. |
 | `discounts` | `array \| null` | A discount on the whole checkout: at most one entry for now (a second returns `422`). Each entry has a `percentage` or a fixed `amount` (a `Money` array in `EUR`), not both, plus an optional `description`. See [Discounts](#discounts). |
@@ -102,9 +102,9 @@ If you omit `idempotencyKey`, the SDK generates an `Idempotency-Key` header auto
 
 ### Product items
 
-Each entry in `products` references a product you have **already created in the [Vatly dashboard](https://my.vatly.com)** — there is no API endpoint to create products on the fly. The `id` is either a `one_off_product_…` or `subscription_plan_…` id.
+Each entry in `products` references a product you have already created, in the [Vatly dashboard](https://my.vatly.com) or with [`oneOffProducts->create()`](OneOffProducts.md) or [`subscriptionPlans->create()`](SubscriptionPlans.md). The `id` is either a `one_off_product_…` or `subscription_plan_…` id.
 
-To charge an amount other than the product's dashboard price, set a `price` override (a `Money` object). To start a subscription plan with a trial, set `trialDays` to at least `1`; omit it or pass `null` for no trial. A `trialDays` below `1` throws an `ApiException` before the request is sent, and a `trialDays` on a one-off product returns `422`. For the full list of accepted item fields and their validation rules, see the `CheckoutProduct` schema in the [OpenAPI spec](https://docs.vatly.com/openapi.yaml).
+To charge an amount other than the product's own price, set a `price` override (a `Money` array in `EUR`). To discount one product, set its own `discounts`; see [Discounts](#discounts). To start a subscription plan with a trial, set `trialDays` to at least `1`; omit it or pass `null` for no trial. A `trialDays` below `1` throws an `ApiException` before the request is sent, and a `trialDays` on a one-off product returns `422`. For the full list of accepted item fields and their validation rules, see the `CheckoutProduct` schema in the [OpenAPI spec](https://docs.vatly.com/openapi.yaml).
 
 ```php
 // Override the price of a pre-configured product at checkout time.
@@ -165,7 +165,31 @@ $checkout = $vatly->checkouts->create([
 ]);
 ```
 
-The resulting order and its lines list the discount under `discounts`; see [Discounts on the order](Orders.md#discount-properties).
+#### A discount on one product
+
+Each product item takes its own `discounts`, with the same shape and at most one entry. A percentage is taken of the product's line (price × quantity), and a fixed `amount` comes off the whole line, not off each unit; it must be below the line's amount, on the product's own price basis. Like a checkout discount, it reduces the product's first payment only, and a product priced at 0 cannot take one.
+
+Product discounts apply first, and the checkout's own `discounts` then apply to what they leave: €10.00 off a €100.00 product and then 10% off the checkout charges €81.00.
+
+```php
+$checkout = $vatly->checkouts->create([
+    'products' => [
+        [
+            'id' => 'one_off_product_Vr8kQdFhSrG4Y3DnfsdqH',
+            'discounts' => [
+                ['description' => 'Launch offer', 'amount' => ['value' => '10.00', 'currency' => 'EUR']],
+            ],
+        ],
+    ],
+    'discounts' => [
+        ['description' => 'Black Friday', 'percentage' => 10],
+    ],
+    'redirectUrlSuccess' => 'https://example.com/success',
+    'redirectUrlCanceled' => 'https://example.com/canceled',
+]);
+```
+
+The resulting order and its lines list every discount under `discounts`; see [Discounts on the order](Orders.md#discount-properties).
 
 ## Retrieve a checkout
 

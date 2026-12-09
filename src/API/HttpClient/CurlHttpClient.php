@@ -112,7 +112,7 @@ class CurlHttpClient implements HttpClientInterface
 
                 break;
             default:
-                throw new \InvalidArgumentException("Invalid http method: ". $httpMethod);
+                throw new \Vatly\API\Exceptions\InvalidArgumentException("Invalid http method: ". $httpMethod);
         }
 
         $startTime = microtime(true);
@@ -123,6 +123,16 @@ class CurlHttpClient implements HttpClientInterface
             $executionTime = $endTime - $startTime;
             $curlErrorNumber = curl_errno($curl);
             $curlErrorMessage = "Curl error: " . curl_error($curl);
+
+            // The server may have processed a request it sent no response to, so
+            // only resend it when the API can dedupe it or it changes nothing.
+            // A timeout past the connect timeout may have sent the request too.
+            $mayHaveReachedTheApi = $curlErrorNumber === \CURLE_GOT_NOTHING
+                || ($curlErrorNumber === \CURLE_OPERATION_TIMEOUTED && $executionTime > self::DEFAULT_CONNECT_TIMEOUT + 1);
+
+            if ($mayHaveReachedTheApi && ! $this->isSafeToResend($httpMethod, $headers)) {
+                throw new ApiException($curlErrorMessage);
+            }
 
             if ($this->isConnectTimeoutError($curlErrorNumber, $executionTime)) {
                 throw new CurlConnectTimeoutException("Unable to connect to Vatly. " . $curlErrorMessage);
@@ -135,6 +145,26 @@ class CurlHttpClient implements HttpClientInterface
         curl_close($curl);
 
         return $this->parseResponseBody($response, $statusCode, $responseHeaders);
+    }
+
+    /**
+     * A GET changes nothing, and the API dedupes a mutation on its Idempotency-Key.
+     *
+     * @param array<string, string> $headers
+     */
+    private function isSafeToResend(string $httpMethod, array $headers): bool
+    {
+        if ($httpMethod === VatlyApiClient::HTTP_GET) {
+            return true;
+        }
+
+        foreach ($headers as $name => $value) {
+            if (strtolower((string) $name) === 'idempotency-key' && $value !== '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

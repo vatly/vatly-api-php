@@ -6,7 +6,9 @@ namespace Vatly\Tests\Endpoints;
 
 use Vatly\API\Resources\Checkout;
 use Vatly\API\Resources\CheckoutCollection;
+use Vatly\API\Resources\Links\PaginationLinks;
 use Vatly\API\Types\CheckoutStatus;
+use Vatly\API\Types\Link;
 use Vatly\API\VatlyApiClient;
 
 class CheckoutEndpointTest extends BaseEndpointTest
@@ -368,6 +370,8 @@ class CheckoutEndpointTest extends BaseEndpointTest
         $checkout = $nextCheckoutCollection[0];
 
         $this->assertInstanceOf(CheckoutCollection::class, $nextCheckoutCollection);
+        $this->assertInstanceOf(PaginationLinks::class, $nextCheckoutCollection->links);
+        $this->assertInstanceOf(Link::class, $nextCheckoutCollection->links->prev);
         $this->assertEquals(self::API_ENDPOINT_URL.'/checkouts', $nextCheckoutCollection->links->prev->href);
         $this->assertNull($nextCheckoutCollection->links->next);
         $this->assertEquals(1, $nextCheckoutCollection->count);

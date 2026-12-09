@@ -93,7 +93,7 @@ class WebhookEventFactory
             SubscriptionStarted::VATLY_EVENT_NAME => SubscriptionStarted::fromApiSubscription($this->hydrateSubscription($webhook)),
             SubscriptionBillingUpdated::VATLY_EVENT_NAME => SubscriptionBillingUpdated::fromApiSubscription($this->hydrateSubscription($webhook)),
             SubscriptionResumed::VATLY_EVENT_NAME => SubscriptionResumed::fromWebhook($webhook),
-            SubscriptionUpdated::VATLY_EVENT_NAME => SubscriptionUpdated::fromApiSubscription($this->hydrateSubscription($webhook)),
+            SubscriptionUpdated::VATLY_EVENT_NAME => SubscriptionUpdated::fromApiSubscription($this->hydrateSubscription($webhook), SubscriptionUpdated::reasonFrom($webhook)),
             SubscriptionUpdateScheduled::VATLY_EVENT_NAME => SubscriptionUpdateScheduled::fromWebhook($webhook),
             SubscriptionCanceledImmediately::VATLY_EVENT_NAME => SubscriptionCanceledImmediately::fromWebhook($webhook),
             SubscriptionCanceledForNonpayment::VATLY_EVENT_NAME => SubscriptionCanceledForNonpayment::fromWebhook($webhook),

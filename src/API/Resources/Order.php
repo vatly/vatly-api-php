@@ -198,12 +198,12 @@ class Order extends BaseResource
      * Uses bcmath for exact decimal comparison (no float rounding). Comparing
      * across currencies is a programming error and throws.
      *
-     * @throws \InvalidArgumentException When the currencies differ.
+     * @throws \Vatly\API\Exceptions\InvalidArgumentException When the currencies differ.
      */
     private static function compareMoney(Money $a, Money $b): int
     {
         if ($a->currency !== $b->currency) {
-            throw new \InvalidArgumentException(sprintf(
+            throw new \Vatly\API\Exceptions\InvalidArgumentException(sprintf(
                 'Cannot compare money values in different currencies: %s and %s.',
                 $a->currency,
                 $b->currency
