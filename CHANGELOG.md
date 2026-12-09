@@ -4,6 +4,8 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+## v0.1.0-alpha.46 - 2026-12-09
+
 ### Upgrading
 
 - **`Address::$countryCode` is removed.** The API never sends it, so it was always `''`. Read `country`:

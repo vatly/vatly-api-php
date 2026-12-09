@@ -35,7 +35,7 @@ class VatlyApiClient
     /**
      * The version of this client.
      */
-    public const CLIENT_VERSION = '0.1.0-alpha.45';
+    public const CLIENT_VERSION = '0.1.0-alpha.46';
 
     /**
      * Endpoint of the remote API.

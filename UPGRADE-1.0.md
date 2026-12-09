@@ -6,13 +6,13 @@ This lists what to change when you upgrade from v0.1.0-alpha.38 or earlier. Each
 
 - **PHP 8.1 or later** ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
 - **vatly-fluent-php v0.8.0-alpha.37 or later**, if you use it ([alpha.40](CHANGELOG.md#v010-alpha40)).
-- **The `ctype` extension** (unreleased, see the CHANGELOG).
+- **The `ctype` extension** ([alpha.46](CHANGELOG.md#v010-alpha46---2026-12-09)).
 
 ## Client
 
-- Remove calls to `setApiVersion()` and `performHttpCallToFullUrl()`. Use the endpoints; `performHttpCall()` is `@internal` ([alpha.39](CHANGELOG.md#v010-alpha39), unreleased).
-- With the idempotency key generator cleared, a mutation that may have reached Vatly throws instead of being resent (unreleased, see the CHANGELOG).
-- A key set with `setIdempotencyKey()` is used up by the next mutation even when it fails; set it again to retry (unreleased, see the CHANGELOG).
+- Remove calls to `setApiVersion()` and `performHttpCallToFullUrl()`. Use the endpoints; `performHttpCall()` is `@internal` ([alpha.39](CHANGELOG.md#v010-alpha39), [alpha.46](CHANGELOG.md#v010-alpha46---2026-12-09)).
+- With the idempotency key generator cleared, a mutation that may have reached Vatly throws instead of being resent ([alpha.46](CHANGELOG.md#v010-alpha46---2026-12-09)).
+- A key set with `setIdempotencyKey()` is used up by the next mutation even when it fails; set it again to retry ([alpha.46](CHANGELOG.md#v010-alpha46---2026-12-09)).
 - A custom HTTP client implements `send()` and `versionString()`. To support debugging, it also implements `DebuggableHttpClientInterface`; drop `supportsDebugging()` ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
 - A `CurlHttpClient` subclass that overrides `parseResponseBody()` takes the response headers as its third argument ([alpha.39](CHANGELOG.md#v010-alpha39)).
 
@@ -26,7 +26,7 @@ This lists what to change when you upgrade from v0.1.0-alpha.38 or earlier. Each
 - Rename `filters:` to `options:` if you pass it by name. It accepts only `idempotencyKey` ([alpha.40](CHANGELOG.md#v010-alpha40)).
 - `subscriptions->cancel($id, ['immediately' => true])` becomes `cancel($id, immediately: true)` and returns nothing ([alpha.40](CHANGELOG.md#v010-alpha40)).
 - `subscriptions->resume($id)` and `orders->requestAddressUpdateLink($id)` no longer take a `$data` array ([alpha.40](CHANGELOG.md#v010-alpha40)).
-- A subclass that overrides an endpoint method needs its narrower return type, such as `Checkout` instead of `?BaseResource` ([alpha.40](CHANGELOG.md#v010-alpha40)), and `CustomerCollection` for `listByEmail()` (unreleased).
+- A subclass that overrides an endpoint method needs its narrower return type, such as `Checkout` instead of `?BaseResource` ([alpha.40](CHANGELOG.md#v010-alpha40)), and `CustomerCollection` for `listByEmail()` ([alpha.46](CHANGELOG.md#v010-alpha46---2026-12-09)).
 
 ## Resources and types
 
@@ -35,7 +35,7 @@ This lists what to change when you upgrade from v0.1.0-alpha.38 or earlier. Each
 - `pendingUpdates` is a `PendingOneOffProductUpdate` or `PendingSubscriptionPlanUpdate`; an unchanged field is `null` ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
 - Read fields the SDK doesn't declare from `getRawPayload()`; they are no longer set on the resource ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
 - Don't assign to `Money`, `Address` or other value objects; they are read-only ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
-- Read `country` instead of `Address::$countryCode`, and iterate a page instead of reading `$page->data`; both are removed (unreleased, see the CHANGELOG).
+- Read `country` instead of `Address::$countryCode`, and iterate a page instead of reading `$page->data`; both are removed ([alpha.46](CHANGELOG.md#v010-alpha46---2026-12-09)).
 - `Money::toCents()` throws for currencies without two decimals and for values with more decimals. Use `toMinorUnits()` for any currency ([alpha.45](CHANGELOG.md#v010-alpha45---2026-12-04)).
 
 ## Webhooks
