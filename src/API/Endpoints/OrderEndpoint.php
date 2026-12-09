@@ -71,7 +71,7 @@ class OrderEndpoint extends BaseEndpoint
     private function validateOrderId(string $orderId): void
     {
         if (empty($orderId) || strpos($orderId, self::RESOURCE_ID_PREFIX) !== 0) {
-            throw new \InvalidArgumentException("Invalid order ID: '{$orderId}'. An order ID should start with '" . self::RESOURCE_ID_PREFIX . "'.");
+            throw new \Vatly\API\Exceptions\InvalidArgumentException("Invalid order ID: '{$orderId}'. An order ID should start with '" . self::RESOURCE_ID_PREFIX . "'.");
         }
     }
 }

@@ -19,7 +19,7 @@ class CompatibilityChecker
     /**
      * Required PHP extensions, mapped to the {@see IncompatiblePlatformException}
      * code thrown when the extension is missing. Mirrors composer's `require`
-     * (`ext-bcmath`, `ext-curl`, `ext-intl`, `ext-openssl`, `ext-json`).
+     * (`ext-bcmath`, `ext-ctype`, `ext-curl`, `ext-intl`, `ext-openssl`, `ext-json`).
      *
      * `bcmath` is load-bearing for {@see \Vatly\API\Types\Money}'s arithmetic.
      *
@@ -27,6 +27,7 @@ class CompatibilityChecker
      */
     public const REQUIRED_EXTENSIONS = [
         'bcmath' => IncompatiblePlatformException::INCOMPATIBLE_BCMATH_EXTENSION,
+        'ctype' => IncompatiblePlatformException::INCOMPATIBLE_CTYPE_EXTENSION,
         'curl' => IncompatiblePlatformException::INCOMPATIBLE_CURL_EXTENSION,
         'intl' => IncompatiblePlatformException::INCOMPATIBLE_INTL_EXTENSION,
         'openssl' => IncompatiblePlatformException::INCOMPATIBLE_OPENSSL_EXTENSION,

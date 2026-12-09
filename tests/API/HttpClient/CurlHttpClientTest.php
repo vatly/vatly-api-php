@@ -141,6 +141,45 @@ class CurlHttpClientTest extends TestCase
     }
 
     /** @test */
+    public function aMutationWithoutAnIdempotencyKeyIsNotResentAfterAnEmptyResponse(): void
+    {
+        $socket = stream_socket_server('tcp://127.0.0.1:0');
+        $port = (int) substr(strrchr((string) stream_socket_get_name($socket, false), ':'), 1);
+        fclose($socket);
+        $connectionLog = (string) tempnam(sys_get_temp_dir(), 'vatly-empty-response');
+
+        $server = proc_open(
+            [PHP_BINARY, __DIR__ . '/Fixtures/empty-response-server.php', (string) $port, $connectionLog],
+            [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
+            $pipes
+        );
+
+        try {
+            for ($attempt = 0; $attempt < 100 && @fsockopen('127.0.0.1', $port) === false; $attempt++) {
+                usleep(50000);
+            }
+            // The readiness probe above counts as a connection.
+            usleep(100000);
+            file_put_contents($connectionLog, '');
+
+            try {
+                (new CurlHttpClient)->send('POST', "http://127.0.0.1:{$port}/v1/orders/order_123/refunds", [], '{}');
+                $this->fail('Expected an ApiException.');
+            } catch (CurlConnectTimeoutException $exception) {
+                $this->fail('The POST was retried as if it never reached the API.');
+            } catch (ApiException $exception) {
+                $this->assertStringContainsString('Curl error', $exception->getMessage());
+            }
+
+            $this->assertSame(1, substr_count((string) file_get_contents($connectionLog), "connection\n"));
+        } finally {
+            proc_terminate($server);
+            proc_close($server);
+            @unlink($connectionLog);
+        }
+    }
+
+    /** @test */
     public function aConnectTimeoutIsRetriedAfterAWholeSecond(): void
     {
         $client = new class() extends CurlHttpClient {

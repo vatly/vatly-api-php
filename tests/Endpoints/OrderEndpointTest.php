@@ -520,7 +520,7 @@ class OrderEndpointTest extends BaseEndpointTest
         $order->subtotal = new Money('EUR', '100.00');
         $order->reversedSubtotal = new Money('USD', '50.00');
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(\Vatly\API\Exceptions\InvalidArgumentException::class);
 
         $order->isFullyReversed();
     }

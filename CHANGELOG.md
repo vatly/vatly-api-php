@@ -4,6 +4,50 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+### Upgrading
+
+- **`Address::$countryCode` is removed.** The API never sends it, so it was always `''`. Read `country`:
+  ```php
+  // Before
+  $code = $subscription->billingAddress->countryCode;
+  // After
+  $code = $subscription->billingAddress->country;
+  ```
+- **`BaseResourcePage::$data` is removed.** It was never filled, so reading it threw an `Error`. Iterate the page itself:
+  ```php
+  // Before
+  foreach ($orders->data as $order) { /* ... */ }
+  // After
+  foreach ($orders as $order) { /* ... */ }
+  ```
+- **`ext-ctype` is required.** The SDK already called `ctype_digit()` to read webhook signatures and `Retry-After` headers; without the extension those calls failed. Composer and `CompatibilityChecker` now check for it. Almost every PHP build includes it.
+- **`customers->listByEmail()` is declared to return `CustomerCollection`**, which it already returned. Only a subclass that overrides it needs the narrower return type:
+  ```php
+  // Before
+  public function listByEmail(string $email, array $parameters = []): BaseResourcePage
+  // After
+  public function listByEmail(string $email, array $parameters = []): CustomerCollection
+  ```
+- **A mutation without an `Idempotency-Key` is no longer resent after an empty response.** When the connection closed before Vatly answered (`CURLE_GOT_NOTHING`), the SDK retried the request as if it never arrived. A `GET`, or a mutation with a key (the default), is still retried. With the key generator cleared, such a request now throws `ApiException` instead of possibly running twice; check its outcome before retrying it yourself.
+- `performHttpCall()` is `@internal`. Use the endpoints instead.
+
+### Added
+
+- **`customerOrders->pageForCustomerId()`** and **`Customer::orders()`** list one customer's orders, newest first (`GET /v1/customers/{customerId}/orders`).
+- **`CancellationReason::SUBSCRIPTION_CANCELED`**: an unstarted renewal order is canceled with this reason when every subscription it would bill has ended.
+- **`Vatly\API\Exceptions\InvalidArgumentException`** for arguments the SDK refuses before sending a request, such as an order ID with the wrong prefix or a webhook payload that is not valid JSON. It extends PHP's `InvalidArgumentException` and implements `VatlyException`, so existing catches keep working and `catch (VatlyException $e)` now covers them too.
+
+### Fixed
+
+- **An idempotency key set with `setIdempotencyKey()` survives a `GET`.** Any request cleared it, so a `GET` between setting the key and the mutation sent the mutation with a generated key instead.
+- **Pages after the first have typed links.** `next()` and `previous()` returned pages whose `links` was a raw `stdClass` instead of `PaginationLinks`.
+
+### Docs
+
+- Checkouts: `products[].discounts`, a discount on one product, with how it combines with the checkout's own `discounts`. `billingAddress` no longer lists `email`, which the API rejects.
+- Idempotency: `DELETE` requests carry an `Idempotency-Key` too, and a dropped connection resends only a `GET` or a request with a key.
+- `openapi.yaml` is synced with the production spec.
+
 ## v0.1.0-alpha.45 - 2026-12-04
 
 ### Upgrading

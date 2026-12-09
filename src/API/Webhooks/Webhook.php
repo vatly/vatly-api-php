@@ -23,7 +23,7 @@ class Webhook
      * @throws \Vatly\API\Exceptions\WebhookSecretNotConfiguredException  When `$secret` is empty or blank.
      *                                                                     Extends InvalidSignatureException.
      * @throws InvalidSignatureException  When the signature does not match.
-     * @throws \InvalidArgumentException  When the payload is not valid JSON or is missing required fields.
+     * @throws \Vatly\API\Exceptions\InvalidArgumentException  When the payload is not valid JSON or is missing required fields.
      */
     public static function parse(string $payload, string $signature, string $secret): WebhookPayload
     {
@@ -32,14 +32,14 @@ class Webhook
         $decoded = json_decode($payload);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new \InvalidArgumentException(
+            throw new \Vatly\API\Exceptions\InvalidArgumentException(
                 'Webhook payload is not valid JSON: '.json_last_error_msg()
             );
         }
 
         foreach (['id', 'resource', 'eventName', 'entityType', 'entityId', 'createdAt', 'testmode'] as $field) {
             if (! isset($decoded->{$field})) {
-                throw new \InvalidArgumentException(
+                throw new \Vatly\API\Exceptions\InvalidArgumentException(
                     "Webhook payload is missing required field: {$field}"
                 );
             }
@@ -47,7 +47,7 @@ class Webhook
 
         $object = $decoded->object ?? null;
         if ($object !== null && ! is_object($object)) {
-            throw new \InvalidArgumentException(
+            throw new \Vatly\API\Exceptions\InvalidArgumentException(
                 'Webhook payload field "object" must be an object.'
             );
         }

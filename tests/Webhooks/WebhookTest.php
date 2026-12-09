@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Vatly\Tests\Webhooks;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Vatly\API\Exceptions\InvalidArgumentException;
 use Vatly\API\Exceptions\InvalidSignatureException;
 use Vatly\API\Types\WebhookEventName;
 use Vatly\API\Webhooks\Webhook;

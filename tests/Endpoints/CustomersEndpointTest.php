@@ -4,6 +4,8 @@ namespace Vatly\Tests\Endpoints;
 
 use Vatly\API\Resources\Customer;
 use Vatly\API\Resources\CustomerCollection;
+use Vatly\API\Resources\Order;
+use Vatly\API\Resources\OrderCollection;
 use Vatly\API\Types\PortalSession;
 use Vatly\API\VatlyApiClient;
 
@@ -494,5 +496,58 @@ class CustomersEndpointTest extends BaseEndpointTest
         $this->assertInstanceOf(PortalSession::class, $session);
         $this->assertEquals('https://billing.vatly.com/authenticate?credential=abc', $session->url);
         $this->assertNull($session->returnUrl);
+    }
+
+    /** @test */
+    public function can_page_a_customers_orders(): void
+    {
+        $customerId = 'customer_78b146a7de7d417e9d68d7e6ef193d18';
+
+        $this->httpClient->setSendReturnObjectFromArray([
+            'count' => 1,
+            'data' => [
+                ['id' => 'order_123', 'resource' => 'order', 'customerId' => $customerId, 'status' => 'paid'],
+            ],
+            'links' => [
+                'self' => ['href' => self::API_ENDPOINT_URL."/customers/$customerId/orders?limit=10", 'type' => 'application/hal+json'],
+                'next' => ['href' => self::API_ENDPOINT_URL."/customers/$customerId/orders?startingAfter=order_123&limit=10", 'type' => 'application/hal+json'],
+                'prev' => null,
+            ],
+        ]);
+
+        $orders = $this->client->customerOrders->pageForCustomerId($customerId, null, null, 10);
+
+        $this->assertWasSentOnly(
+            VatlyApiClient::HTTP_GET,
+            self::API_ENDPOINT_URL."/customers/$customerId/orders?limit=10",
+            [],
+            null
+        );
+        $this->assertInstanceOf(OrderCollection::class, $orders);
+        $this->assertCount(1, $orders);
+        $this->assertInstanceOf(Order::class, $orders[0]);
+        $this->assertSame('order_123', $orders[0]->id);
+        $this->assertTrue($orders->hasNext());
+    }
+
+    /** @test */
+    public function a_customer_lists_its_own_orders(): void
+    {
+        $customer = new Customer($this->client);
+        $customer->id = 'customer_78b146a7de7d417e9d68d7e6ef193d18';
+
+        $this->httpClient->setSendReturnObjectFromArray([
+            'count' => 0,
+            'data' => [],
+            'links' => ['self' => ['href' => self::API_ENDPOINT_URL.'/customers/'.$customer->id.'/orders', 'type' => 'application/hal+json'], 'next' => null, 'prev' => null],
+        ]);
+
+        $this->assertCount(0, $customer->orders());
+        $this->assertWasSentOnly(
+            VatlyApiClient::HTTP_GET,
+            self::API_ENDPOINT_URL."/customers/{$customer->id}/orders?",
+            [],
+            null
+        );
     }
 }

@@ -6,6 +6,7 @@ namespace Vatly\API\Resources;
 
 use ArrayObject;
 use Vatly\API\Exceptions\ApiException;
+use Vatly\API\Resources\Links\LinksResourceFactory;
 use Vatly\API\Resources\Links\PaginationLinks;
 use Vatly\API\VatlyApiClient;
 
@@ -22,11 +23,6 @@ abstract class BaseResourcePage extends ArrayObject
      * @var PaginationLinks|null
      */
     public $links;
-
-    /**
-     * @var BaseResource[]
-     */
-    public array $data;
 
     protected VatlyApiClient $apiClient;
 
@@ -67,7 +63,7 @@ abstract class BaseResourcePage extends ArrayObject
 
         $result = $this->apiClient->performHttpCall(VatlyApiClient::HTTP_GET, $this->apiPathFromLink($this->links->next->href));
 
-        $collection = new static($this->apiClient, $result->count, $result->links);
+        $collection = new static($this->apiClient, $result->count, $this->paginationLinks($result->links));
 
         foreach ($result->data as $dataResult) {
             $collection[] = ResourceFactory::createResourceFromApiResult($dataResult, $this->createResourceObject());
@@ -90,13 +86,26 @@ abstract class BaseResourcePage extends ArrayObject
 
         $result = $this->apiClient->performHttpCall(VatlyApiClient::HTTP_GET, $this->apiPathFromLink($this->links->prev->href));
 
-        $collection = new static($this->apiClient, $result->count, $result->links);
+        $collection = new static($this->apiClient, $result->count, $this->paginationLinks($result->links));
 
         foreach ($result->data as $dataResult) {
             $collection[] = ResourceFactory::createResourceFromApiResult($dataResult, $this->createResourceObject());
         }
 
         return $collection;
+    }
+
+    /**
+     * Hydrate a page's links the same way the first page's are.
+     *
+     * @param mixed $links
+     */
+    private function paginationLinks($links): PaginationLinks
+    {
+        /** @var PaginationLinks $paginationLinks */
+        $paginationLinks = LinksResourceFactory::createResourceFromApiResult($links, new PaginationLinks());
+
+        return $paginationLinks;
     }
 
     /**

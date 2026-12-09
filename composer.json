@@ -27,6 +27,7 @@
     "require": {
         "php": "^8.1",
         "ext-bcmath": "*",
+        "ext-ctype": "*",
         "ext-curl": "*",
         "ext-intl": "*",
         "ext-json": "*",

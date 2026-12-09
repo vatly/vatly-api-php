@@ -16,7 +16,7 @@ class LinksResourceFactory
         }
 
         if (! is_object($apiResult)) {
-            throw new \InvalidArgumentException('Invalid API result');
+            throw new \Vatly\API\Exceptions\InvalidArgumentException('Invalid API result');
         }
 
         foreach ($apiResult as $property => $value) {
