@@ -13,6 +13,7 @@ All notable changes to `vatly-api-php` will be documented in this file.
   // After
   $code = $subscription->billingAddress->country;
   ```
+  The constructor arguments after `region` move up one place, so code that builds an `Address` itself should pass named arguments.
 - **`BaseResourcePage::$data` is removed.** It was never filled, so reading it threw an `Error`. Iterate the page itself:
   ```php
   // Before
