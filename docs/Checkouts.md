@@ -169,7 +169,7 @@ $checkout = $vatly->checkouts->create([
 
 Each product item takes its own `discounts`, with the same shape and at most one entry. A percentage is taken of the product's line (price × quantity), and a fixed `amount` comes off the whole line, not off each unit; it must be below the line's amount, on the product's own price basis. Like a checkout discount, it reduces the product's first payment only, and a product priced at 0 cannot take one.
 
-Product discounts apply first, and the checkout's own `discounts` then apply to what they leave: €10.00 off a €100.00 product and then 10% off the checkout charges €81.00.
+Product discounts apply first, and the checkout's own `discounts` then apply to what they leave: €10.00 off a €100.00 tax-exclusive product and then 10% off the checkout leaves €81.00 before tax.
 
 ```php
 $checkout = $vatly->checkouts->create([
