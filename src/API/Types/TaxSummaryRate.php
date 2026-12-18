@@ -8,6 +8,9 @@ class TaxSummaryRate
     public readonly float $percentage;
     public readonly float $taxablePercentage;
 
+    /**
+     * @internal The SDK builds this from API responses; this constructor may gain arguments in any position.
+     */
     public function __construct(string $name, float $percentage, float $taxablePercentage)
     {
         $this->name = $name;

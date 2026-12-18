@@ -10,15 +10,10 @@ Official PHP SDK for the Vatly API. Handle subscriptions, one-off payments, tax 
 
 
 
-The SDK is in alpha, and every alpha release may include breaking changes. Allow alpha releases, then install the SDK via Composer. `prefer-stable` keeps your other dependencies on stable releases.
-
-
-
+Install the SDK via Composer:
 
 ```bash
-composer config minimum-stability alpha
-composer config prefer-stable true
-composer require vatly/vatly-api-php
+composer require vatly/vatly-api-php:^1.0
 ```
 
 
@@ -176,7 +171,7 @@ Every request's `User-Agent` starts with `vatly/vatly-api-php/<version>`, follow
 
 ```php
 $vatly->addVersionString('acme/vatly-shop-plugin/1.4.0');
-// User-Agent: vatly/vatly-api-php/0.1.0-alpha.46 PHP/8.4.1 curl/8.5.0 acme/vatly-shop-plugin/1.4.0
+// User-Agent: vatly/vatly-api-php/1.0.0 PHP/8.4.1 curl/8.5.0 acme/vatly-shop-plugin/1.4.0
 ```
 
 ## Error handling
@@ -249,8 +244,11 @@ Both use integer math. Instead of dropping part of the amount, they throw a `Mon
 
 From v1.0.0, this package follows [semantic versioning](https://semver.org): a minor or patch release does not break code that uses its public API. These are not part of that API:
 
-- Anything marked `@internal`, such as `ResourceFactory`, the webhook event constructors (build events with `WebhookEventFactory`), and `FakeIdempotencyKeyGenerator`.
+- Anything marked `@internal`, such as `ResourceFactory`, the webhook event constructors (build events with `WebhookEventFactory`), the constructors of response value objects such as `Address` and `PendingSubscriptionPlanUpdate` (the SDK builds them from API responses), and `FakeIdempotencyKeyGenerator`.
 - Extending the SDK's classes. Subclassing them is not covered by semver; only these interfaces are meant to be implemented: `HttpClientInterface`, `DebuggableHttpClientInterface`, `HttpClientFactoryInterface` and `IdempotencyKeyGeneratorContract`. The SDK may add methods to its other interfaces, such as `WebhookEventInterface`, in a minor release.
+- Raising the minimum PHP version. A minor release may drop a PHP version that is no longer supported upstream; Composer then keeps projects on an older PHP on the last release that supports it.
+
+A custom `HttpClientInterface` implementation sends the request as given and returns the decoded JSON body as an object, or `null` for an empty body (`204`). For an error status it throws `ApiException` or the subclass for that status (see [Error handling](#error-handling)), with `Retry-After` passed on, and for a connection that never reached Vatly it throws `CurlConnectTimeoutException`. `CurlHttpClient` is the reference implementation. New capabilities come as separate optional interfaces, as `DebuggableHttpClientInterface` does, so `send()` keeps this signature throughout 1.x.
 
 Resources only set the properties they declare. A field the API adds before the SDK types it is not set on the resource; read it from `getRawPayload()`, which returns the JSON exactly as the API sent it. When a later 1.x release types that field, it adds a property, and `getRawPayload()` stays the same.
 

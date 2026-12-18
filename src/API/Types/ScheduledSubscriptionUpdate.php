@@ -17,6 +17,9 @@ namespace Vatly\API\Types;
  */
 class ScheduledSubscriptionUpdate
 {
+    /**
+     * @internal The SDK builds this from API responses; this constructor may gain arguments in any position.
+     */
     public function __construct(
         public readonly string $subscriptionPlanId,
         public readonly string $name,

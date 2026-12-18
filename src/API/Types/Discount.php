@@ -20,6 +20,9 @@ namespace Vatly\API\Types;
  */
 class Discount
 {
+    /**
+     * @internal The SDK builds this from API responses; this constructor may gain arguments in any position.
+     */
     public function __construct(
         /**
          * Identifies this discount on this order. It names one application,

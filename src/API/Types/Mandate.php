@@ -22,6 +22,9 @@ class Mandate
      */
     public readonly ?string $maskedIdentifier;
 
+    /**
+     * @internal The SDK builds this from API responses; this constructor may gain arguments in any position.
+     */
     public function __construct(string $method, ?string $maskedIdentifier)
     {
         $this->method = $method;

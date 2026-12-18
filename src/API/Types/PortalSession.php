@@ -15,6 +15,9 @@ namespace Vatly\API\Types;
  */
 class PortalSession
 {
+    /**
+     * @internal The SDK builds this from API responses; this constructor may gain arguments in any position.
+     */
     public function __construct(
         /**
          * Single-use HTTPS URL to redirect the customer to.

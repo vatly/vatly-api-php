@@ -13,6 +13,9 @@ namespace Vatly\API\Types;
  */
 class PendingSubscriptionPlanUpdate
 {
+    /**
+     * @internal The SDK builds this from API responses; this constructor may gain arguments in any position.
+     */
     public function __construct(
         public readonly ?string $name = null,
         public readonly ?string $description = null,

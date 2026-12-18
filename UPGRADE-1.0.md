@@ -5,7 +5,7 @@ This lists what to change when you upgrade from v0.1.0-alpha.38 or earlier. Each
 ## Requirements
 
 - **PHP 8.1 or later** ([alpha.44](CHANGELOG.md#v010-alpha44---2026-12-04)).
-- **vatly-fluent-php v0.8.0-alpha.37 or later**, if you use it ([alpha.40](CHANGELOG.md#v010-alpha40)).
+- **A vatly-fluent-php, vatly-laravel or plugin release that allows `vatly/vatly-api-php` `^1.0`**, if you use one. Current releases require `^0.1.0-alpha.45` and stay on alpha.46 until their next release; alpha.46 behaves the same as 1.0.0.
 - **The `ctype` extension** ([alpha.46](CHANGELOG.md#v010-alpha46---2026-12-09)).
 
 ## Client

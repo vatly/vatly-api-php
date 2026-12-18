@@ -19,6 +19,9 @@ namespace Vatly\API\Types;
  */
 class OrderLineRelatedResources
 {
+    /**
+     * @internal The SDK builds this from API responses; this constructor may gain arguments in any position.
+     */
     public function __construct(
         /**
          * The subscription this line belongs to. `null` on an initial signup

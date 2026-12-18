@@ -16,13 +16,13 @@ Other framework drivers (Symfony, WordPress) are on the roadmap. To build one, s
 
 ## Installation
 
-The package is in alpha, and every alpha release may include breaking changes. Allow alpha releases, then install it via Composer. `prefer-stable` keeps your other dependencies on stable releases:
+Install it via Composer:
 
 ```bash
-composer config minimum-stability alpha
-composer config prefer-stable true
-composer require vatly/vatly-api-php
+composer require vatly/vatly-api-php:^1.0
 ```
+
+Minor and patch releases don't break code that uses the public API; see [Backward compatibility](docs/README.md#backward-compatibility). Upgrading from an alpha? See [UPGRADE-1.0.md](UPGRADE-1.0.md).
 
 ## Usage
 

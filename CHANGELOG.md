@@ -4,6 +4,16 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+## v1.0.0 - 2026-12-18
+
+The first stable release. It behaves the same as v0.1.0-alpha.46; from here on, minor and patch releases don't break code that uses the public API. To upgrade from an alpha, follow [UPGRADE-1.0.md](UPGRADE-1.0.md).
+
+### Docs
+
+- Installation needs no alpha stability settings: `composer require vatly/vatly-api-php:^1.0`.
+- The backward-compatibility policy says what a custom `HttpClientInterface` must return and throw, and that a minor release may raise the minimum PHP version.
+- The constructors of response value objects, such as `Address` and `PendingSubscriptionPlanUpdate`, are `@internal`: the SDK builds them from API responses.
+
 ## v0.1.0-alpha.46 - 2026-12-09
 
 ### Upgrading
