@@ -4,6 +4,14 @@ All notable changes to `vatly-api-php` will be documented in this file.
 
 ## Unreleased
 
+### Docs
+
+- `renewedUntil` is described as the end of the last paid billing period. Vatly now sets it from a subscription's start unless it has a trial, instead of leaving it `null` until the first paid renewal. An immediate change of interval or billing date clears it until the next paid renewal.
+- `openapi.yaml` matches docs.vatly.com/openapi.yaml. No code change. Besides `renewedUntil`, the spec now says:
+  - `Money` values can be negative on credit note orders; a refund request amount cannot.
+  - A grace period ends at `nextRenewalAt` at the time of canceling, or at `trialUntil` during a trial.
+  - Customers have `newsletterConsent`, and the `customer.newsletter_consent_given` and `order.chargeback_completed` webhooks exist. The SDK does not type these yet: it ignores the field and delivers those events as `UnsupportedWebhookReceived`.
+
 ## v1.0.0 - 2026-12-18
 
 The first stable release. It behaves the same as v0.1.0-alpha.46; from here on, minor and patch releases don't break code that uses the public API. To upgrade from an alpha, follow [UPGRADE-1.0.md](UPGRADE-1.0.md).

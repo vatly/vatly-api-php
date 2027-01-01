@@ -614,6 +614,7 @@ paths:
                     createdAt: '2024-01-15T10:30:00Z'
                     metadata:
                       userId: user_Qp8kNvBxKw7RjTgYcZaE
+                    newsletterConsent: null
                     links:
                       self:
                         href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -625,6 +626,7 @@ paths:
                     name: Jane Smith
                     createdAt: '2024-01-10T08:15:00Z'
                     metadata: {}
+                    newsletterConsent: null
                     links:
                       self:
                         href: https://api.vatly.com/v1/customers/customer_Lp3mNvBxKw7RjTgYcZaE
@@ -714,6 +716,7 @@ paths:
                 createdAt: '2024-01-15T10:30:00Z'
                 metadata:
                   userId: user_Qp8kNvBxKw7RjTgYcZaE
+                newsletterConsent: null
                 links:
                   self:
                     href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -736,6 +739,7 @@ paths:
                 createdAt: '2024-01-15T10:30:00Z'
                 metadata:
                   userId: user_Qp8kNvBxKw7RjTgYcZaE
+                newsletterConsent: null
                 links:
                   self:
                     href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -775,6 +779,12 @@ paths:
                 createdAt: '2024-01-15T10:30:00Z'
                 metadata:
                   userId: user_Qp8kNvBxKw7RjTgYcZaE
+                newsletterConsent:
+                  givenAt: '2026-12-03T09:14:03+00:00'
+                  orderId: order_Hn5xWqVfKm8RjTgYbUcP
+                  locale: en
+                  text: Acme can email me product news and offers. I can unsubscribe at any time.
+                  textSha256: 8e7c05bf4ed4184dd8f8e04b0b2938bf165a6893cc63d4ae618bcd30fdfc7cdf
                 links:
                   self:
                     href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -836,6 +846,7 @@ paths:
                 createdAt: '2024-01-15T10:30:00Z'
                 metadata:
                   userId: user_Qp8kNvBxKw7RjTgYcZaE
+                newsletterConsent: null
                 links:
                   self:
                     href: https://api.vatly.com/v1/customers/customer_7kBmRtPvXw2NjLhYcZaE
@@ -2866,7 +2877,7 @@ paths:
                       value: '35.09'
                       currency: EUR
                     settlementAmount:
-                      value: '35.09'
+                      value: '32.67'
                       currency: EUR
                     customerId: customer_Lp3mNvBxKw7RjTgYcZaE
                     status: lost
@@ -2946,7 +2957,7 @@ paths:
                   value: '35.09'
                   currency: EUR
                 settlementAmount:
-                  value: '35.09'
+                  value: '32.67'
                   currency: EUR
                 customerId: customer_Lp3mNvBxKw7RjTgYcZaE
                 status: lost
@@ -3232,7 +3243,7 @@ paths:
                       value: '35.09'
                       currency: EUR
                     settlementAmount:
-                      value: '35.09'
+                      value: '32.67'
                       currency: EUR
                     customerId: customer_Lp3mNvBxKw7RjTgYcZaE
                     status: lost
@@ -3306,7 +3317,7 @@ paths:
                   value: '35.09'
                   currency: EUR
                 settlementAmount:
-                  value: '35.09'
+                  value: '32.67'
                   currency: EUR
                 customerId: customer_Lp3mNvBxKw7RjTgYcZaE
                 status: lost
@@ -4225,7 +4236,8 @@ paths:
         - Canceling a subscription that has already ended, or canceling with a grace period while it is
           already on its grace period, changes nothing: the response is still `204` and no webhook is sent.
           Canceling immediately while on the grace period ends the subscription now.
-        - Customers retain access until `renewedUntil` date (unless canceled immediately)
+        - With a grace period, the subscription ends at its `nextRenewalAt` at the time of canceling,
+          or at `trialUntil` during a trial
         - No refunds are issued automatically; use the Refunds API if needed
       tags:
         - Subscriptions
@@ -4553,7 +4565,7 @@ paths:
                 endedAt: null
                 canceledAt: null
                 renewedAt: null
-                renewedUntil: null
+                renewedUntil: '2024-02-15T10:30:00Z'
                 nextRenewalAt: '2024-02-15T10:30:00Z'
                 trialUntil: null
                 scheduledUpdate: null
@@ -4614,7 +4626,11 @@ paths:
         A payment that already completed or failed cannot be simulated again. When the
         payment mandate is not active yet, no payment exists: `failed` still starts a
         payment recovery, but `paid` is rejected. Only one simulation per order can be
-        queued at a time; a second request while one is queued returns `409`.
+        queued at a time; a second request while one is queued returns `409`. A request
+        sent right after the order was created can also return `409` while its payment
+        is still being created (`details.retry_with_new_idempotency_key = true`). That
+        response is stored for the `Idempotency-Key` you sent, so retry a few seconds
+        later with a new key.
       tags:
         - Test Helpers
       parameters:
@@ -4778,6 +4794,27 @@ webhooks:
       summary: Chargeback received
       description: |
         A chargeback was received for an order. `entityType` is `order`, but
+        `object` is the Chargeback.
+      tags:
+        - Webhook Events
+      parameters:
+        - $ref: '#/components/parameters/VatlySignature'
+        - $ref: '#/components/parameters/VatlyEventId'
+      requestBody:
+        $ref: '#/components/requestBodies/WebhookDelivery'
+      responses:
+        2XX:
+          $ref: '#/components/responses/Acknowledged'
+  order.chargeback_completed:
+    post:
+      operationId: onOrderChargebackCompleted
+      summary: Chargeback completed
+      description: |
+        A chargeback ended against the merchant: the dispute was lost, or the
+        merchant accepted it. The chargeback's `status` says which (`lost` or
+        `accepted`), and its `settlementAmount` is the part of the merchant's
+        share that the chargeback takes back. If a lost dispute is later won,
+        `order.chargeback_reversed` follows. `entityType` is `order`, but
         `object` is the Chargeback.
       tags:
         - Webhook Events
@@ -5109,6 +5146,27 @@ webhooks:
       operationId: onCheckoutExpired
       summary: Checkout expired
       description: A checkout session expired before being paid. `object` is the Checkout.
+      tags:
+        - Webhook Events
+      parameters:
+        - $ref: '#/components/parameters/VatlySignature'
+        - $ref: '#/components/parameters/VatlyEventId'
+      requestBody:
+        $ref: '#/components/requestBodies/WebhookDelivery'
+      responses:
+        2XX:
+          $ref: '#/components/responses/Acknowledged'
+  customer.newsletter_consent_given:
+    post:
+      operationId: onCustomerNewsletterConsentGiven
+      summary: Customer gave newsletter consent
+      description: |
+        A customer ticked the newsletter box at checkout and the order was paid.
+        `entityType` is `customer` and `object` is the Customer, whose
+        `newsletterConsent` holds the statement the customer saw, its locale and
+        hash, the order and when it was paid. Use it to add the customer to your
+        own mailing list. A checkout where the customer leaves the box unticked
+        sends nothing and does not withdraw an earlier consent.
       tags:
         - Webhook Events
       parameters:
@@ -5649,6 +5707,10 @@ components:
           (`details.retry_with_new_idempotency_key = true`). Another refund of
           the same order is still being created. This response is stored for the
           `Idempotency-Key` you sent, so retry with a new key.
+        - **Simulated order payment still being created**
+          (`details.retry_with_new_idempotency_key = true`). The test order's
+          payment does not exist yet. This response is stored for the
+          `Idempotency-Key` you sent, so retry a few seconds later with a new key.
 
         The HTTP status (`409`) is shared by all cases; the `message`
         distinguishes them.
@@ -5737,6 +5799,11 @@ components:
             Because the value is a decimal amount (not minor units), `"1000"`
             means one thousand units — valid only for a 0-decimal currency; for
             EUR/USD you must write `"1000.00"`.
+
+            Responses can carry a negative value with a leading `-`, such as the
+            `total`, `subtotal`, line, tax and discount amounts of a credit note
+            order: `"-39.00"`.
+            Amounts you send in a request are never negative.
           example: '99.99'
         currency:
           type: string
@@ -5779,7 +5846,7 @@ components:
                   - OMR
                   - TND
             value:
-              pattern: ^\d+\.\d{2}$
+              pattern: ^-?\d+\.\d{2}$
         - title: Zero-decimal currencies
           properties:
             currency:
@@ -5801,7 +5868,7 @@ components:
                 - XOF
                 - XPF
             value:
-              pattern: ^\d+$
+              pattern: ^-?\d+$
         - title: Three-decimal currencies
           properties:
             currency:
@@ -5814,7 +5881,7 @@ components:
                 - OMR
                 - TND
             value:
-              pattern: ^\d+\.\d{3}$
+              pattern: ^-?\d+\.\d{3}$
     EurMoney:
       type: object
       description: |
@@ -6298,8 +6365,8 @@ components:
             after the trial. A product priced at 0 cannot take a discount.
 
             Product discounts apply first. The checkout's own `discounts` then
-            apply to what they leave: €10.00 off a €100.00 product and then 10%
-            off the checkout charges €81.00.
+            apply to what they leave: €10.00 off a €100.00 tax-exclusive product
+            and then 10% off the checkout leaves €81.00 before tax.
 
             The resulting order line lists the discount under `discounts`, and
             the order lists it with the others.
@@ -6441,6 +6508,7 @@ components:
         - name
         - createdAt
         - metadata
+        - newsletterConsent
         - links
       additionalProperties: false
       properties:
@@ -6482,6 +6550,19 @@ components:
           example: '2024-01-15T10:30:00Z'
         metadata:
           $ref: '#/components/schemas/Metadata'
+        newsletterConsent:
+          oneOf:
+            - $ref: '#/components/schemas/NewsletterConsent'
+            - type: 'null'
+          description: |
+            The latest consent this customer gave to receive your product news and
+            offers, or `null` when they never ticked the box at one of your
+            storefront's checkouts. Use it to add the customer to your own mailing
+            list. A later checkout where the customer left the box unticked does not
+            withdraw an earlier consent. A checkout you create for a customer with
+            a consent (with `customerId`) does not show the box. Vatly does not know
+            when a customer unsubscribes from your mailing list, so honour
+            unsubscribes in your mailing tool, not here.
         links:
           type: object
           description: HATEOAS links to related resources
@@ -7006,6 +7087,8 @@ components:
       description: |
         An order represents a completed purchase.
         Orders are created when checkouts complete or subscriptions renew.
+        A refund or chargeback creates a credit note order, which carries negative
+        `total`, `subtotal`, line, tax and discount amounts.
       required:
         - id
         - resource
@@ -7607,8 +7690,19 @@ components:
         settlementAmount:
           $ref: '#/components/schemas/Money'
           description: |
-            Amount that was deducted from the merchant's settlement.
-            May differ from `amount` due to currency conversion or fees.
+            The part of the merchant's share of the original sale that this
+            chargeback takes back, in the order's currency.
+            `0.00` while the chargeback is open, and `0.00` again once it is won
+            or reversed. When the chargeback is lost or accepted it is the
+            merchant's net amount plus the supply VAT charged back. Vatly
+            recovers it through the merchant's settlement, or the payment
+            provider recovers it from the merchant's account directly when the
+            merchant's share was already paid out. It does not include Vatly fee
+            adjustments, the payment provider's chargeback fee or an amount above
+            the order total; those appear as separate lines on the settlement
+            invoice. Older test-mode chargebacks, created before Vatly reported
+            this figure, may still show the payment provider's own figure, which
+            was usually `0.00` or negative.
         total:
           $ref: '#/components/schemas/Money'
           description: Total chargeback amount including taxes
@@ -7715,6 +7809,7 @@ components:
             - `order.paid` - Order payment was successful
             - `order.canceled` - Order was canceled
             - `order.chargeback_received` - Chargeback was received for an order
+            - `order.chargeback_completed` - Chargeback was lost or accepted, and its amount is taken from the merchant's share
             - `order.chargeback_reversed` - Chargeback was reversed
             - `order.payment_failed` - A payment failed and the order entered payment recovery (dunning); sent once per failed order
             - `refund.completed` - Refund was processed successfully
@@ -7733,6 +7828,7 @@ components:
             - `checkout.failed` - Checkout payment failed
             - `checkout.canceled` - Checkout was canceled
             - `checkout.expired` - Checkout session expired
+            - `customer.newsletter_consent_given` - A customer ticked the newsletter box on a paid order; `object` is the Customer with its `newsletterConsent`
 
             `webhook.setup` is intentionally absent: the verification handshake is not
             persisted and so never appears on this resource (see `WebhookDelivery`).
@@ -7743,6 +7839,7 @@ components:
             - order.paid
             - order.canceled
             - order.chargeback_received
+            - order.chargeback_completed
             - order.chargeback_reversed
             - order.payment_failed
             - refund.completed
@@ -7761,6 +7858,7 @@ components:
             - checkout.failed
             - checkout.canceled
             - checkout.expired
+            - customer.newsletter_consent_given
             - one_off_product.update_submitted
             - one_off_product.update_approved
             - one_off_product.update_rejected
@@ -7801,10 +7899,11 @@ components:
             to the corresponding REST resource. The concrete shape is selected by the
             payload's own `resource` field (the discriminator):
               - `order.paid`, `order.canceled`, `order.payment_failed` → Order
-              - `order.chargeback_received`, `order.chargeback_reversed` → Chargeback
+              - `order.chargeback_received`, `order.chargeback_completed`, `order.chargeback_reversed` → Chargeback
               - `refund.*` → Refund
               - `subscription.*` → Subscription
               - `checkout.*` → Checkout
+              - `customer.*` → Customer
               - `one_off_product.*` → OneOffProduct
               - `subscription_plan.*` → SubscriptionPlan
 
@@ -7816,6 +7915,7 @@ components:
             - $ref: '#/components/schemas/Refund'
             - $ref: '#/components/schemas/Subscription'
             - $ref: '#/components/schemas/Checkout'
+            - $ref: '#/components/schemas/Customer'
             - $ref: '#/components/schemas/OneOffProduct'
             - $ref: '#/components/schemas/SubscriptionPlan'
           discriminator:
@@ -7826,6 +7926,7 @@ components:
               refund: '#/components/schemas/Refund'
               subscription: '#/components/schemas/Subscription'
               checkout: '#/components/schemas/Checkout'
+              customer: '#/components/schemas/Customer'
               one_off_product: '#/components/schemas/OneOffProduct'
               subscription_plan: '#/components/schemas/SubscriptionPlan'
         createdAt:
@@ -8160,7 +8261,7 @@ components:
             - string
             - 'null'
           format: date-time
-          description: Current billing period end date (ISO 8601 format)
+          description: End of the last paid billing period (ISO 8601 format). Null during a trial, after an immediate change of interval or billing date that starts a new period before it and ends that period on another date, until the next paid renewal, and for subscriptions started before this field covered the first period, until their first paid renewal.
           example: '2024-03-15T10:30:00Z'
         nextRenewalAt:
           type:
@@ -8209,6 +8310,10 @@ components:
             deliveries, so this is the authoritative way to reconcile a pending change — do not
             depend on having received the `subscription.update_scheduled` webhook, which is
             delivered once.
+
+            Shows the terms the next billing cycle is billed on. For a consumer whose paid term
+            longer than a month ends at that renewal, that is monthly billing at the agreed
+            monthly price, not the raw scheduled price and interval.
 
             Cleared when the change is applied at renewal, and when it is discarded because the
             subscription was canceled before that renewal happened.
@@ -8527,6 +8632,43 @@ components:
 
             The order always reports a discount's `amount` excluding taxes, like
             `subtotal`: the €10.00 above reads 8.26 at a 21% tax rate.
+    NewsletterConsent:
+      type: object
+      description: |
+        A newsletter consent the customer gave by ticking the unticked box at
+        checkout, exactly as it was shown. Vatly keeps the statement only for a
+        paid order, and only since it started recording the wording in November
+        2026; a box ticked before then is not reported.
+      required:
+        - givenAt
+        - orderId
+        - locale
+        - text
+        - textSha256
+      additionalProperties: false
+      properties:
+        givenAt:
+          type: string
+          format: date-time
+          description: When the order on which the customer ticked the box was paid (ISO 8601 format).
+          example: '2026-12-10T09:14:03+00:00'
+        orderId:
+          type: string
+          description: The order on which the customer ticked the box.
+          example: order_Hn5xWqVfKm8RjTgYbUcP
+        locale:
+          type: string
+          description: The language of the checkout the customer saw.
+          example: en
+        text:
+          type: string
+          description: The statement next to the box, exactly as the customer saw it.
+          example: Acme can email me product news and offers. I can unsubscribe at any time.
+        textSha256:
+          type: string
+          description: SHA-256 of `text`, as lowercase hexadecimal, to compare statements.
+          pattern: ^[0-9a-f]{64}$
+          example: 8e7c05bf4ed4184dd8f8e04b0b2938bf165a6893cc63d4ae618bcd30fdfc7cdf
     UpdateCustomerRequest:
       type: object
       description: |
@@ -8825,9 +8967,13 @@ components:
           description: ID of the order line item to refund
           example: order_item_Jk4pQrSvWm8NjLhYbUcP
         amount:
-          $ref: '#/components/schemas/Money'
+          allOf:
+            - $ref: '#/components/schemas/Money'
+            - properties:
+                value:
+                  pattern: ^\d
           description: |
-            Amount to refund for this item (before taxes).
+            Amount to refund for this item (before taxes). Never negative.
             Cannot exceed the remaining refundable amount for the item.
         description:
           type:
@@ -8853,12 +8999,14 @@ components:
         - checkout.expired
         - checkout.failed
         - checkout.paid
+        - customer.newsletter_consent_given
         - one_off_product.archived
         - one_off_product.unarchived
         - one_off_product.update_approved
         - one_off_product.update_rejected
         - one_off_product.update_submitted
         - order.canceled
+        - order.chargeback_completed
         - order.chargeback_received
         - order.chargeback_reversed
         - order.paid
@@ -9045,6 +9193,7 @@ components:
             - `order.paid` - Order payment was successful
             - `order.canceled` - Order was canceled
             - `order.chargeback_received` - Chargeback was received for an order
+            - `order.chargeback_completed` - Chargeback was lost or accepted, and its amount is taken from the merchant's share
             - `order.chargeback_reversed` - Chargeback was reversed
             - `order.payment_failed` - A payment failed and the order entered payment recovery (dunning); sent once per failed order
             - `refund.completed` - Refund was processed successfully
@@ -9063,6 +9212,7 @@ components:
             - `checkout.failed` - Checkout payment failed
             - `checkout.canceled` - Checkout was canceled
             - `checkout.expired` - Checkout session expired
+            - `customer.newsletter_consent_given` - A customer ticked the newsletter box on a paid order; `object` is the Customer with its `newsletterConsent`
             - `webhook.setup` - Verification call sent when an endpoint is registered or its URL changes (`entityType` is `webhook`)
 
             This list is the single source of truth for SDK generators and is kept in
@@ -9071,6 +9221,7 @@ components:
             - order.paid
             - order.canceled
             - order.chargeback_received
+            - order.chargeback_completed
             - order.chargeback_reversed
             - order.payment_failed
             - refund.completed
@@ -9089,6 +9240,7 @@ components:
             - checkout.failed
             - checkout.canceled
             - checkout.expired
+            - customer.newsletter_consent_given
             - one_off_product.update_submitted
             - one_off_product.update_approved
             - one_off_product.update_rejected
@@ -9130,10 +9282,11 @@ components:
             to the corresponding REST resource. The concrete shape is selected by the
             payload's own `resource` field (the discriminator):
               - `order.paid`, `order.canceled`, `order.payment_failed` → Order
-              - `order.chargeback_received`, `order.chargeback_reversed` → Chargeback
+              - `order.chargeback_received`, `order.chargeback_completed`, `order.chargeback_reversed` → Chargeback
               - `refund.*` → Refund
               - `subscription.*` → Subscription
               - `checkout.*` → Checkout
+              - `customer.*` → Customer
               - `webhook.setup` → Webhook (the endpoint config; verification handshake)
               - `one_off_product.*` → OneOffProduct
               - `subscription_plan.*` → SubscriptionPlan
@@ -9146,6 +9299,7 @@ components:
             - $ref: '#/components/schemas/Refund'
             - $ref: '#/components/schemas/Subscription'
             - $ref: '#/components/schemas/Checkout'
+            - $ref: '#/components/schemas/Customer'
             - $ref: '#/components/schemas/OneOffProduct'
             - $ref: '#/components/schemas/SubscriptionPlan'
             - $ref: '#/components/schemas/Webhook'
@@ -9157,6 +9311,7 @@ components:
               refund: '#/components/schemas/Refund'
               subscription: '#/components/schemas/Subscription'
               checkout: '#/components/schemas/Checkout'
+              customer: '#/components/schemas/Customer'
               one_off_product: '#/components/schemas/OneOffProduct'
               subscription_plan: '#/components/schemas/SubscriptionPlan'
               webhook: '#/components/schemas/Webhook'

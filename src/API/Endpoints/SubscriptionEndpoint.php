@@ -122,8 +122,8 @@ class SubscriptionEndpoint extends BaseEndpoint
     /**
      * Resume a subscription that is currently on grace period.
      *
-     * Reverses a pending cancellation while the subscription is still active
-     * (i.e. before `renewedUntil`). Once a subscription has fully ended it
+     * Reverses a pending cancellation while the subscription is still active,
+     * until its grace period ends. Once a subscription has fully ended it
      * cannot be resumed.
      *
      * @throws ApiException
