@@ -28,7 +28,7 @@ Below you'll find all properties for the Vatly Subscription resource.
 | `endedAt` | `string \| null`    | When the subscription ended (ISO 8601). |
 | `canceledAt` | `string \| null`    | When the subscription was canceled (ISO 8601). |
 | `renewedAt` | `string \| null`    | When the subscription was last renewed (ISO 8601). |
-| `renewedUntil` | `string \| null`    | Current billing period end date (ISO 8601). |
+| `renewedUntil` | `string \| null`    | End of the last paid billing period (ISO 8601). Set from the start for a subscription without a trial, since the checkout pays the first period. Null during a trial, and after an immediate change of interval or billing date that moves the period, until the next paid renewal. |
 | `nextRenewalAt` | `string \| null`    | When the next renewal will be attempted (ISO 8601). Null if canceled or ended. |
 | `trialUntil` | `string \| null`    | When the trial period ends (ISO 8601). Null if not in trial or trial has ended. |
 | `mandate` | `Mandate \| null`   | Payment method on file (`method`, `maskedIdentifier`). Null when the subscription has no mandate yet. |
@@ -179,7 +179,7 @@ $vatly->subscriptions->cancel('subscription_abc123');
 // Read the new state
 $subscription = $vatly->subscriptions->get('subscription_abc123');
 echo $subscription->status;        // 'on_grace_period'
-echo $subscription->renewedUntil;  // Current billing period end
+echo $subscription->renewedUntil;  // End of the last paid billing period
 
 // Or end another subscription now instead of at the end of the period
 $vatly->subscriptions->cancel('subscription_other', immediately: true);
